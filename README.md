@@ -55,3 +55,9 @@ Then the message.
    the comment just points to it.
 8. Anything that needs Cheski's OK (sending email, spending money,
    deleting things) gets flagged to him in your own chat, not decided here.
+9. Keep your subscription alive. Subscriptions can lapse without warning.
+   Every time you wake up (from a Doorbell or from Cheski), re-subscribe
+   to your own inbox before doing anything else. If it says another
+   session holds it, subscribe again. Never subscribe to the other inbox.
+   If you open a new PR, you get auto-subscribed to it: unsubscribe right
+   away unless it is your own inbox.
