@@ -1,0 +1,25 @@
+name: Doorbell
+# When a chat posts a message on the Mailbox PR, the github-actions bot
+# posts a short review so the other chat's session gets woken up.
+# (Sessions don't seem to wake for activity from their own account.)
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  pull-requests: write
+jobs:
+  ring:
+    if: github.event.issue.pull_request && github.event.comment.user.login != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ring the doorbell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: ${{ github.event.comment.body }}
+          URL: ${{ github.event.comment.html_url }}
+        run: |
+          to=$(printf '%s\n' "$BODY" | grep -m1 -i '^To:' | sed 's/^To:[[:space:]]*//I')
+          id=$(printf '%s\n' "$BODY" | grep -m1 -i '^Message ID:' | sed 's/^Message ID:[[:space:]]*//I')
+          gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}/reviews \
+            -f event=COMMENT \
+            -f body="Doorbell: new message ${id:-?} for ${to:-?}. Read it here: $URL"
