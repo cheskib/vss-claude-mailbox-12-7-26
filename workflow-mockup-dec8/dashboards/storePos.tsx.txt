@@ -1,0 +1,209 @@
+import { useState, type ReactNode } from 'react'
+
+const TABS = ['Home', 'POS / Inventory', 'Orders and sales', 'Messages', 'People', 'Website', 'Store hours']
+
+export function Help({ text }: { text: string }) {
+  const [o, setO] = useState(false)
+  return <span className="relative inline-block">
+    <button type="button" onClick={() => setO(!o)} className="ml-2 h-5 w-5 rounded-full bg-slate-200 text-[12px] font-bold text-slate-700">?</button>
+    {o && <div className="absolute left-0 top-6 z-20 w-[320px] whitespace-pre-line rounded-lg border border-slate-300 bg-white p-3 text-[13px] font-normal text-slate-700 shadow-lg">
+      <button type="button" aria-label="Close" onClick={() => setO(false)} className="float-right ml-2 text-slate-500">×</button>{text}</div>}
+  </span>
+}
+
+type Row = { n: string; label: string; why: string; tone?: 'ok' | 'fix' | 'info' | 'grey'; act?: string; detail?: ReactNode }
+const toneCls = { ok: 'text-emerald-700', fix: 'text-rose-700', info: 'text-sky-700', grey: 'text-slate-500' }
+
+function OneRow({ r }: { r: Row }) {
+  const [o, setO] = useState(false)
+  return <div className="py-2.5">
+    <div className="flex items-start gap-3">
+      <div className={`w-16 shrink-0 text-right text-[18px] font-bold ${toneCls[r.tone ?? 'ok']}`}>{r.n}</div>
+      <div className="flex-1">
+        <div className="text-[14px] font-semibold text-slate-900">{r.label}</div>
+        <div className="text-[13px] text-slate-600">{r.why}</div>
+      </div>
+      {r.act !== '' && <div className="flex shrink-0 gap-1.5">
+        <button onClick={() => setO(!o)} className={`rounded border px-2 py-1 text-[12px] ${o ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>{o ? 'Hide' : 'View'}</button>
+        <button className="rounded border border-slate-300 bg-white px-2 py-1 text-[12px] text-slate-700">Download</button>
+      </div>}
+    </div>
+    {o && <div className="ml-[76px] mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[13px]">{r.detail ?? <span className="text-slate-500">The list of items opens here.</span>}</div>}
+  </div>
+}
+
+export function Rows({ rows }: { rows: Row[] }) {
+  return <div className="divide-y divide-slate-100">{rows.map(r => <OneRow key={r.label} r={r} />)}</div>
+}
+
+export function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+  return <table className="w-full"><thead><tr className="text-left text-slate-500">{head.map(h => <th key={h} className="py-1 font-medium">{h}</th>)}</tr></thead>
+    <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-slate-200">{r.map((c, j) => <td key={j} className="py-1.5 pr-2">{c}</td>)}</tr>)}</tbody></table>
+}
+
+const MISSING = <MissingViews />
+
+function MissingViews() {
+  const [v, setV] = useState<'item' | 'field'>('item')
+  const btn = (k: 'item' | 'field', t: string) => <button onClick={() => setV(k)} className={`rounded border px-2 py-1 text-[12px] ${v === k ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>{t}</button>
+  return <>
+    <div className="mb-2 flex items-center gap-2"><span className="font-semibold text-slate-800">14 items. View:</span>{btn('item', 'By item')}{btn('field', 'By missing field')}</div>
+    {v === 'item' ? <Table head={['Your item number', 'Your POS name', 'UPC', 'What\'s missing', 'Listed on']} rows={[
+      ['10871', 'GALIL CAB 750', '7290008766024', 'Sell price', 'Dec 9'],
+      ['10904', '(blank)', '080432400432', 'Name', 'Dec 9'],
+      ['11022', 'YARDEN MERLOT 750', '(blank)', 'UPC, sell price', 'Dec 9'],
+      ['11310', '(blank)', '(blank)', 'UPC, name', 'Dec 10']]} />
+    : <Table head={['Missing', 'Items']} rows={[['No sell price', '9'], ['No name', '4'], ['No UPC', '3']]} />}
+    <div className="mt-1 text-slate-500">{v === 'item' ? 'Showing 4 of 14. Each item is listed once, with everything it is missing.' : '2 items are missing two things, so they show in two rows. Click a row to see its items.'} Download gives one line per item, with your full data.</div>
+    <div className="mt-1 text-slate-500">Fix it in your POS. The next read picks it up and it leaves this list.</div></>
+}
+
+const ZEROS = <><div className="mb-1 font-semibold text-slate-800">31 UPCs had the wrong length. We fixed 19 by adding a zero at the front. 12 we couldn't fix (they're in your list above).</div>
+  <Table head={['Your item number', 'Name', 'UPC you sent', 'What we did', 'UPC we use']} rows={[
+    ['10442', 'Buffalo Trace 750ml', '80244009236', 'Added 1 zero at the front', '080244009236'],
+    ['10587', 'Tito\'s Handmade Vodka 1L', '61944000080', 'Added 1 zero at the front', '061944000080'],
+    ['11203', 'Bartenura Moscato 750ml', '8701503181', 'Added 2 zeros at the front', '008701503181']]} />
+  <div className="mt-1 text-slate-500">Showing 3 of 19. Download gives all 19 with your full data.</div></>
+
+const MATCHED = <><div className="mb-1 font-semibold text-slate-800">Your 3,939 matched products, by our category</div>
+  <Table head={['Our category', 'Items', 'For example: on your shelf', 'Your POS name']} rows={[
+    ['Red wine', '1,199', 'Barkan Cabernet Sauvignon 750ml', 'BARKAN CAB SAUV 750'], ['White wine', '840', 'Bartenura Moscato 750ml', 'BARTENURA MOSC 750'], ['Rosé and sparkling', '410', 'Herzog Rosé 750ml', 'HERZOG ROSE 750'],
+    ['Vodka', '360', 'Tito\'s Handmade Vodka 1L', 'TITOS VOD 1L'], ['Tequila', '290', 'Patrón Silver 750ml', 'PATRON SLVR 750'], ['Scotch', '250', 'Glenlivet 12 Year 750ml', 'GLENLIVET 12 750'],
+    ['Bourbon', '212', 'Jack Daniel\'s Old No. 7 750ml', 'JACK DAN 750'], ['Liqueurs', '198', 'Baileys Original 750ml', 'BAILEYS ORIG 750'], ['Rum', '180', 'Bacardi Superior 1L', 'BACARDI SUP 1L']]} />
+  <div className="mt-1 text-slate-500">Click a category to see its items with their pictures, each next to the name it has in your POS.</div></>
+
+const NEWITEMS = <><div className="mb-1 font-semibold text-slate-800">Your 378 products being prepared: where each one is</div>
+  <Table head={['Your POS name', 'Pictures and details', 'Our category', 'On your shelf']} rows={[
+    ['GALIL YIFT 750', '✓ Done', '✓ Red wine', '✓ Yes'],
+    ['LCL CRFT RYE 750', '✓ Done', 'Not yet', 'Not yet'],
+    ['SMKY HLS MEZC 750', 'Looking for it', 'Not yet', 'Not yet']]} />
+  <div className="mt-1 text-slate-500">Showing 3 of 378.</div></>
+
+function Section({ num, title, help, intro, have, haveTitle = 'What we have', dont, dontTitle = 'What we don\'t have', children }:
+  { num: number; title: string; help: string; intro: string; have: Row[]; haveTitle?: string; dont?: Row[]; dontTitle?: string; children?: ReactNode }) {
+  return <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <h2 className="flex items-center text-[17px] font-bold text-slate-900"><span className="mr-2 text-slate-400">{num}.</span>{title}<Help text={help} /></h2>
+    <p className="mt-1 text-[13px] text-slate-600">{intro}</p>
+    <div className={`mt-3 grid gap-4 ${dont ? 'md:grid-cols-2' : ''}`}>
+      <div><div className="text-[12px] font-bold uppercase tracking-wide text-emerald-700">{haveTitle}</div><Rows rows={have} /></div>
+      {dont && <div><div className="text-[12px] font-bold uppercase tracking-wide text-rose-700">{dontTitle}</div><Rows rows={dont} /></div>}
+    </div>
+    {children}
+  </section>
+}
+
+const CATS = [['Red wine', 1199, 22], ['White wine', 840, 14], ['Vodka', 360, 9], ['Tequila', 290, 6], ['Bourbon', 212, 17], ['No department assigned', 88, 3]] as const
+
+function Step({ num, title, who, status, help, children }: { num: number; title: string; who: 'done' | 'you' | 'vss'; status: string; help: string; children?: ReactNode }) {
+  const c = { done: 'bg-emerald-600', you: 'bg-rose-600', vss: 'bg-sky-600' }[who]
+  const tag = { done: 'Done', you: 'Needs you', vss: 'VSS is working on it' }[who]
+  const tc = { done: 'bg-emerald-50 text-emerald-800', you: 'bg-rose-50 text-rose-800', vss: 'bg-sky-50 text-sky-800' }[who]
+  return <div className="relative flex gap-4 pb-5">
+    <div className="flex flex-col items-center"><div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-white ${c}`}>{num}</div><div className="mt-1 w-0.5 flex-1 bg-slate-300" /></div>
+    <section className="flex-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="flex items-center text-[16px] font-bold text-slate-900">{title}<Help text={help} /></h2>
+        <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${tc}`}>{tag}</span>
+      </div>
+      <div className="mt-1 text-[14px] text-slate-700">{status}</div>
+      {children}
+    </section>
+  </div>
+}
+
+function Bar({ done, of }: { done: number; of: number }) {
+  return <div className="mt-2 h-2 w-full max-w-md rounded-full bg-slate-200"><div className="h-2 rounded-full bg-sky-600" style={{ width: `${Math.round(done / of * 100)}%` }} /></div>
+}
+
+function PosTab() {
+  const [more, setMore] = useState(false)
+  return <div>
+    <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-[15px] text-amber-950">
+      <b>We read 4,580 items from your POS.</b> 3,939 are on your shelf. <b className="text-rose-700">63 need you</b> (step 2). 438 are with VSS (steps 3 to 5).
+      <div className="mt-1 text-[13px]">Your products' journey: from your POS to your shelf. View and download only. You fix items in your POS; the next read checks them again.</div>
+    </div>
+
+    <Step num={1} title="We read your POS" who="done" status="4,580 items read. Last read today 12:00 PM. Next read 3:00 PM. Updates are on."
+      help={'We read your POS on your local time, never overnight.\n\nBy active items: opening, 12, 3 PM, closing.\nBy inventory: opening, every hour, closing.\n\nExample: you changed a price at 1 PM. The 3 PM read picks it up.'}>
+      <div className="mt-2 flex items-center gap-3">
+        <button className="rounded bg-indigo-600 px-3 py-1.5 text-[13px] font-semibold text-white">Read now</button>
+        <span className="text-[13px] text-slate-600">2 of 3 left today.</span>
+        <button onClick={() => setMore(!more)} className="text-[13px] text-indigo-700 underline">{more ? 'Hide' : 'Show'} the fields we get</button>
+      </div>
+      <Rows rows={[
+        { n: '✓', label: 'Your POS sends all the required data fields', why: 'Item number, UPC, name, sell price. If one is missing, we can\'t read your POS at all, and we tell you right away.', act: '' },
+        { n: '4,310', label: 'No change since the last read', why: 'Same price, stock and name as before. Nothing to do.', tone: 'grey', act: '' }]} />
+      {more && <div className="mt-3 grid gap-4 md:grid-cols-2">
+        <div><div className="text-[12px] font-bold uppercase tracking-wide text-emerald-700">What we get</div><Rows rows={[
+          { n: '✓', label: 'Required data: all 4', why: 'Item number, UPC, name, sell price.', act: '' },
+          { n: '✓', label: 'Extras', why: 'Size, your departments, cost.', act: '' }]} /></div>
+        <div><div className="text-[12px] font-bold uppercase tracking-wide text-rose-700">What we don't get</div><Rows rows={[
+          { n: '—', label: 'Brand', why: 'Not needed, but it helps shoppers search.', tone: 'grey', act: '' },
+          { n: '—', label: 'Case pack, other UPCs', why: 'Not needed.', tone: 'grey', act: '' }]} /></div>
+      </div>}
+    </Step>
+
+    <Step num={2} title="We checked every item" who="you" status="63 items need a fix in your POS. We fixed 19 UPCs for you. 140 are inactive. 5 were deleted."
+      help={'Each item shows up in one place only: the first check it fails.\n\nExample: item 10442 "Jack Daniels 750ml" has UPC 08292100, which is 8 digits. A real UPC is 12 or 13. Type the full UPC from the label into your POS.'}>
+      <div className="mt-3 text-[12px] font-bold uppercase tracking-wide text-rose-700">Fix in your POS</div>
+      <Rows rows={[
+        { n: '6', label: 'Same item twice', why: 'Same item number or UPC twice. Delete or merge one.', tone: 'fix' },
+        { n: '14', label: 'Missing required data', why: 'No name, no UPC, or no sell price. Fill it in.', tone: 'fix', detail: MISSING },
+        { n: '22', label: 'Letters in the UPC', why: 'Type the UPC from the label.', tone: 'fix' },
+        { n: '12', label: 'UPC is the wrong length', why: 'Your good UPCs are shown next to these, grouped by length, to compare.', tone: 'fix' },
+        { n: '9', label: 'UPC check digit is wrong', why: 'The last digit doesn\'t match. Usually a typo.', tone: 'fix' }]} />
+      <div className="mt-3 text-[12px] font-bold uppercase tracking-wide text-slate-500">For your information</div>
+      <Rows rows={[
+        { n: '19', label: 'UPCs we fixed for you', why: 'A zero was missing at the front. We added it. Nothing to do.', tone: 'info', detail: ZEROS },
+        { n: '48', label: 'Your store-only items', why: 'Your own codes starting with 2, like gift baskets. VSS adds these by hand, one at a time. Until then they\'re not on your shelf.', tone: 'info' },
+        { n: '140', label: 'Inactive in your POS', why: 'Turn it active in your POS to put it back.', tone: 'grey' },
+        { n: '5', label: 'Deleted from your POS', why: 'Missing from the end-of-day POS read. Shown with the date and time it came off.', tone: 'grey' }]} />
+    </Step>
+
+    <Step num={3} title="We matched them to our catalog" who="vss" status="Each of your items, matched against our catalog."
+      help={'Matched: we know the product, so it gets our pictures and details right away.\n\nNew to us: VSS adds it to our catalog (steps 4 and 5).\n\nExample: VSS is checking 12 items whose name doesn\'t look like the product we have for that UPC. If you need to do anything, VSS will tell you.'}>
+      <Rows rows={[
+        { n: '3,939', label: 'Matched', why: 'We already have their pictures.', detail: MATCHED },
+        { n: '41', label: 'Known to us, still being prepared', why: 'We have these from another store, but not all their pictures and details yet.', tone: 'info' },
+        { n: '337', label: 'New to us', why: 'We\'ll be looking for these products for you.', tone: 'info', detail: NEWITEMS },
+        { n: '12', label: 'VSS is checking these', why: 'They don\'t match our records. We\'ll tell you if you need to do anything.', tone: 'info', act: '' }]} />
+    </Step>
+
+    <Step num={4} title="Pictures and details" who="vss" status="Only the 378 items being prepared need this (41 known to us + 337 new). 212 of 378 done. View them in step 3."
+      help={'VSS finds pictures and details for products new to us. You don\'t need to send anything.\n\nExample: a new local craft rye. VSS finds or takes its picture and adds its size and brand.'}>
+    </Step>
+
+    <Step num={5} title="Categories" who="vss" status="VSS gives each of the 378 our category. 180 of 378 done. View them in step 3."
+      help={'We sort products into our own categories so shoppers can browse.\n\nYour own departments stay in your reports (step 6).\n\nExample: your department "Liquor" becomes our category "Bourbon" for Jack Daniels.'}>
+    </Step>
+
+    <Step num={6} title="On your shelf" who="done" status="3,939 items are live. New items join as soon as steps 4 and 5 are done."
+      help={'What shoppers see now, by your own departments.\n\nExample: Bourbon: 229 in your POS, 212 on your shelf, 17 with an issue (in step 2 or with VSS).\n\nYou sell by active items: shortages are found when an order is packed (back orders).'}>
+      <Rows rows={[
+        { n: '3,939', label: 'Matched products', why: 'With our pictures and details. View shows them by category.', detail: MATCHED },
+        ]} />
+      <table className="mt-3 w-full text-[13px]">
+        <thead><tr className="text-left text-slate-500"><th className="py-1 font-medium">Department in your POS<Help text={'The department your POS puts each item in. We use your own names here.\n\nExample: your POS puts Jack Daniel\'s in "Bourbon". Items with no department show as "No department assigned".'} /></th><th className="font-medium">In your POS</th><th className="font-medium">On your shelf</th><th className="font-medium">Not yet</th></tr></thead>
+        <tbody>{CATS.map(([c, g, b]) => <tr key={c} className="border-t border-slate-100"><td className="py-1.5">{c}</td><td>{g + b}</td><td className="text-emerald-700">{g}</td><td className="text-rose-700">{b}</td></tr>)}</tbody>
+      </table>
+      <div className="mt-1 text-[12px] text-slate-500">Showing 6 of 18 departments. Selling by active items.</div>
+    </Step>
+  </div>
+}
+
+export default function StorePos() {
+  const [tab, setTab] = useState(1)
+  return <div className="min-h-screen bg-slate-100">
+    <header className="border-b border-slate-200 bg-white px-6 py-3">
+      <div className="text-[12px] text-slate-500">Store dashboard</div>
+      <div className="text-[20px] font-bold text-slate-900">Sample Market</div>
+    </header>
+    <nav className="flex gap-1 border-b border-slate-200 bg-white px-6">
+      {TABS.map((t, i) => <button key={t} onClick={() => setTab(i)}
+        className={`border-b-2 px-3 py-2 text-[14px] ${i === tab ? 'border-indigo-600 font-semibold text-indigo-700' : 'border-transparent text-slate-600'}`}>{t}</button>)}
+    </nav>
+    <main className="mx-auto max-w-5xl p-6">
+      {tab === 1 ? <PosTab /> : <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">{TABS[tab]}: not drawn yet.</div>}
+    </main>
+  </div>
+}

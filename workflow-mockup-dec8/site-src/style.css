@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+@source "/home/user/virtual-shelf-shopping/app/admin/workflows";
+@source "/home/user/virtual-shelf-shopping/components/admin/workflows";
+@source "/home/user/virtual-shelf-shopping/lib/workflows";
+@source "/tmp/claude-0/s/264496963436/scratchpad/site/src";
+body { background:#f3f4f6; color:#111827; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; -webkit-font-smoothing:antialiased; }
