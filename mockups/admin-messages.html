@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mock-up: super admin Messages</title>
+<style>
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f4f7fb;color:#0b1f3f}
+.w{max-width:1100px;margin:0 auto;padding:24px}
+h1{margin:0 0 4px;font-size:24px}.sub{color:#4b6584;margin:0 0 16px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:#fff;border:1px solid #cfe0f3;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#0b2a55}
+.tab b{background:#e6f1ff;color:#1167e8;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:12px}
+.tab.on{background:#0b2a55;color:#fff;border-color:#0b2a55}.tab.on b{background:#1167e8;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d6e6f7;border-radius:12px;overflow:hidden;font-size:14px}
+th{text-align:left;background:#eef5fd;color:#4b6584;font-size:12px;text-transform:uppercase;letter-spacing:.8px;padding:10px 12px}
+td{padding:11px 12px;border-top:1px solid #e6eef8;vertical-align:top}
+tr.new td{font-weight:700}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1167e8;margin-right:6px}
+.cat{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.c1{background:#e6f1ff;color:#1167e8}.c2{background:#e8f7ee;color:#1e7a46}.c3{background:#fff4e0;color:#a15c00}.c4{background:#fde8ec;color:#b3263e}.c5{background:#efe8fd;color:#5b34b3}
+.muted{color:#7a8ca3;font-weight:400}.note{margin-top:12px;font-size:13px;color:#4b6584}
+</style></head><body><div class="w">
+<h1>Messages</h1><p class="sub">Everything sent to VSS, in one place. Nothing is ever deleted. Bold = not opened yet.</p>
+<div class="tabs"><span class="tab on">All<b>14</b></span><span class="tab">Contact form<b>3</b></span><span class="tab">Store applications<b>2</b></span><span class="tab">Shopper messages<b>5</b></span><span class="tab">Product mistake reports<b>3</b></span><span class="tab">Picture reports<b>1</b></span></div>
+<table><tr><th>Received</th><th>Type</th><th>From</th><th>Store</th><th>Message</th></tr>
+<tr class="new"><td><span class="dot"></span>Today 4:31 PM</td><td><span class="cat c2">Store application</span></td><td>Jane Smith</td><td>Smith's Wine &amp; Spirits</td><td>Liquor store · 1 store · 2,000 to 5,000 products · POS: mPower</td></tr>
+<tr class="new"><td><span class="dot"></span>Today 2:10 PM</td><td><span class="cat c1">Contact form</span></td><td>dave@example.com</td><td class="muted">none</td><td>Do you work with stores in New Jersey?</td></tr>
+<tr class="new"><td><span class="dot"></span>Today 11:02 AM</td><td><span class="cat c4">Product mistake</span></td><td>Shopper</td><td>Orlanders</td><td>Wrong price · Tito's Vodka 750 ml shows $9.99</td></tr>
+<tr><td>Yesterday 6:45 PM</td><td><span class="cat c3">Shopper message</span></td><td>Rachel K.</td><td>Orlanders</td><td>Can I pick up my order at 7 instead of 6?</td></tr>
+<tr><td>Yesterday 3:20 PM</td><td><span class="cat c5">Picture report</span></td><td>Shopper</td><td>Orlanders</td><td>Blurry picture · Yellow Tail Shiraz 1.5 L</td></tr>
+</table>
+<p class="note">Click a row to open the whole message. A count of new messages shows on the super admin dashboard.</p>
+</div></body></html>
