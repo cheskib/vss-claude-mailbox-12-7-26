@@ -26,24 +26,22 @@ body{margin:0}
 @media(max-width:800px){.ab-cards{grid-template-columns:1fr 1fr}.band span{text-align:center}}
 @media(max-width:520px){.ab-cards{grid-template-columns:1fr}.ab h2{font-size:26px}}
 
-/* ---- text changes ---- */
-.chg{border:1px solid #d6e6f7;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fbfdff}
-.where{font-size:12px;font-weight:700;color:#4b6584;margin-bottom:6px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.old,.new{border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.45}
-.old{background:#fdeceb;border:1px solid #f3c5bf}.new{background:#e9f7ec;border:1px solid #bde0c4}
-.lab{font-size:11px;font-weight:700;margin-bottom:3px}.old .lab{color:#b23a2b}.new .lab{color:#2e7d32}
-.old p{text-decoration:line-through;text-decoration-color:#d77;margin:0}.new p{margin:0}
-.note{border:1px solid #e8cf86;background:#fff8e3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:14px}
-@media(max-width:600px){.row{grid-template-columns:1fr}}
+
+.pg{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#fff;background:#0b2a55;border-radius:6px;padding:4px 9px;display:inline-block;margin:26px 0 8px}
+.ab-cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pt-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pt-steps li{background:#fff;border:1px solid #d6e6f7;border-radius:16px;padding:22px 20px;box-shadow:0 6px 18px rgba(11,42,85,.06)}
+.pt-steps b{display:flex;width:40px;height:40px;border-radius:50%;background:#1167e8;color:#fff;font-size:19px;align-items:center;justify-content:center;margin-bottom:12px}
+.pt-steps h3{margin:0 0 6px;font-size:18px;color:#0b2a55}.pt-steps p{margin:0;color:#4b6584;line-height:1.55;font-size:15px}
+.onb{background:#0a1628;color:#fff;border-radius:14px;padding:40px 32px}
+.onb .eb{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.onb h1{font-size:40px;margin:10px 0 0;font-weight:800;letter-spacing:-.5px}
+.onb p{color:rgba(255,255,255,.75);font-size:18px;line-height:1.6;max-width:58ch;margin:18px 0 0}
+@media(max-width:900px){.pt-steps,.ab-cards3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pt-steps,.ab-cards3{grid-template-columns:1fr}.onb h1{font-size:30px}}
 </style></head><body>
-<div class="doc">
-<h1>Website mock-up, version 2</h1>
-<p class="sub">Based on GPT's idea, redone in the website's own fonts, colors and cards. Draft for Cheski; nothing is live.</p>
-
-<div class="tag">1. Home page: new section right under the shelf demo</div>
-</div>
-
+<div class="doc"><h1>Website mock-up: finished pages</h1><p class="sub">How each page will look. Draft for Cheski; nothing is live.</p>
+<div class="pg">Home page · new section under the shelf demo</div></div>
 <div class="doc" style="padding-top:0">
 <div class="ab"><main>
   <h2>You run your store. We put it online.</h2>
@@ -66,21 +64,20 @@ body{margin:0}
 </main></div>
 </div>
 
-<div class="doc">
-<div class="tag">2. The same message on the other pages</div>
-<div class="chg"><div class="where">About page · card "Start selling quickly"</div>
-<div class="row"><div class="old"><div class="lab">NOW</div><p>Set up your account and be ready to start selling within an hour.</p></div>
-<div class="new"><div class="lab">NEW</div><p>Live in about a day, once we have your product list or POS access.</p></div></div></div>
-<div class="chg"><div class="where">About page · card "Product images included"</div>
-<div class="row"><div class="old"><div class="lab">NOW</div><p>When we already have suitable product pictures, we include them at no additional charge.</p></div>
-<div class="new"><div class="lab">NEW</div><p>We add the photos, names, sizes and descriptions. Missing an item? Take a photo with your phone; we do the rest.</p></div></div></div>
-<div class="chg"><div class="where">Stores &amp; Brands page · step 4 "Start selling"</div>
-<div class="row"><div class="old"><div class="lab">NOW</div><p>Open your VSS store and start selling. Set up your account and be ready within an hour.</p></div>
-<div class="new"><div class="lab">NEW</div><p>Open your VSS store and start selling. Live in about a day.</p></div></div></div>
-<div class="chg"><div class="where">How your store gets on VSS (/onboarding) · top text</div>
-<div class="row"><div class="old"><div class="lab">NOW</div><p>Six steps. Most stores are live in three to four weeks. You send us your catalog and a few shelf photos; we do the rest.</p></div>
-<div class="new"><div class="lab">NEW</div><p>Six steps. Live in about a day. You don't photograph or type anything; we do the rest.</p></div></div></div>
 
-<div class="note"><b>What I changed from GPT's version:</b> the website's own fonts (Georgia headings), blue and navy colors and card style; four cards in one row on a computer, two on a tablet and one on a phone; "Live in about a day" in the navy band the site already uses, with the Request a Demo button; the condition "once we have your product list or POS access" in plain words.</div>
-</div>
+<div class="doc"><div class="pg">About page · "How we work with your store"</div>
+<div class="ab"><main><h2>How we work with your store</h2><section class="ab-cards3"><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Connect to your existing POS</h3><p>We work with compatible point-of-sale systems so you can continue using the tools you already know.</p></div><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><h3>We do your catalog</h3><p>We add the photos, names, sizes and descriptions. Missing an item? Take a photo with your phone; we do the rest.</p></div><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg></div><h3>No setup fee</h3><p>We handle the setup of your VSS store.</p></div><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><h3>Keep your payment provider</h3><p>Your customers pay through your existing payment provider. VSS does not process their credit cards.</p></div><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5L5 19"/></svg></div><h3>Simple pricing</h3><p>Our fee is a small percentage of sales made through VSS.</p></div><div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Start selling quickly</h3><p>Live in about a day, once we have your product list or POS access.</p></div></section></main></div>
+
+<div class="pg">Stores &amp; Brands page · "Four simple steps"</div>
+<div class="ab"><main><h2>Four simple steps</h2><ol class="pt-steps">
+<li><b>1</b><h3>Request a demo</h3><p>Request a demo and tell us about your store.</p></li>
+<li><b>2</b><h3>We connect to your POS</h3><p>If your point-of-sale system is compatible, we handle the connection so your products and prices come from the system you already use.</p></li>
+<li><b>3</b><h3>Prepare your shelves</h3><p>We add the photos, names, sizes and descriptions. You don't photograph or type anything.</p></li>
+<li><b>4</b><h3>Start selling</h3><p>Open your VSS store and start selling. Live in about a day.</p></li>
+</ol></main></div>
+
+<div class="pg">How your store gets on VSS page · top</div>
+<div class="onb"><div class="eb">Onboarding</div><h1>How your store gets on VSS.</h1>
+<p>Six steps. Live in about a day. You don't photograph or type anything; we do the rest.</p></div>
+<div style="height:24px"></div></div>
 </body></html>
