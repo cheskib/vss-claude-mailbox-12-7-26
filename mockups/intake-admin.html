@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mock-up: leads and intake</title>
+<style>
+body{margin:0;background:#eef2f7;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:#0f172a;padding:22px}
+.row{display:flex;gap:18px;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#334155;margin:0 0 8px}
+.c{background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.08);padding:16px}
+h3{margin:0 0 10px;font-size:17px;font-weight:900}
+label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+.in{margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400}
+.why{font-weight:400;font-size:12px;color:#64748b;margin-top:4px}
+.t{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-top:10px}
+.box{width:15px;height:15px;border:2px solid #047857;border-radius:3px;background:#047857;color:#fff;font-size:11px;line-height:14px;text-align:center;flex:none;margin-top:1px}
+.e{background:#fff;color:transparent}
+.rad{width:15px;height:15px;border:2px solid #047857;border-radius:50%;flex:none;margin-top:1px;box-sizing:border-box}
+.on{background:radial-gradient(#047857 45%,#fff 50%)}
+.b{display:block;text-align:center;font-weight:800;font-size:14px;border-radius:9px;padding:11px;margin-top:14px;background:#047857;color:#fff}
+.note{font-size:12px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-top:10px}
+.chip{display:inline-block;background:#e2e8f0;border-radius:6px;padding:3px 8px;font-size:13px;margin:5px 4px 0 0}
+.sec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#64748b;margin-top:14px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid #e2e8f0}
+th{font-size:11px;text-transform:uppercase;color:#64748b;letter-spacing:.4px}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;margin-right:3px}
+.new{background:#dbeafe;color:#1e40af}.rev{background:#fef3c7;color:#92400e}.tal{background:#dcfce7;color:#166534}.clo{background:#e2e8f0;color:#475569}
+.nf{background:#fee2e2;color:#991b1b}.np{background:#ede9fe;color:#5b21b6}.ot{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.kv{font-size:13px;margin-top:4px}.kv b{display:inline-block;width:150px;color:#475569;font-weight:700}
+.q{font-size:13px;margin-top:9px}.q .in{margin-top:3px}
+.b2{display:inline-block;font-weight:800;font-size:13px;border-radius:8px;padding:8px 12px;background:#e2e8f0;color:#334155;margin:8px 6px 0 0}
+.bg{display:inline-block;font-weight:800;font-size:13px;border-radius:8px;padding:8px 12px;background:#047857;color:#fff;margin:8px 6px 0 0}
+.tabs span{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:7px;margin-right:4px;background:#f1f5f9;color:#475569}
+.tabs .a{background:#0f172a;color:#fff}
+</style></head><body><div class="row">
+
+<div><p class="cap">4. Super admin: Leads</p><div class="c" style="width:470px">
+<h3>Leads</h3>
+<div class="tabs"><span class="a">All 6</span><span>New 2</span><span>Reviewed 1</span><span>Talked 1</span><span>Closed 2</span></div>
+<table style="margin-top:8px">
+<tr><th>Store</th><th>Status</th><th>Came in</th></tr>
+<tr><td><b>Main Street Liquors</b><br>Dan Cohen</td><td><span class="tag new">New</span></td><td>Dec 18, 10:02 PM</td></tr>
+<tr><td><b>Park Wine &amp; Spirits</b><br>(no name yet)</td><td><span class="tag new">New</span><span class="tag nf">Not finished</span></td><td>Dec 18, 9:40 PM</td></tr>
+<tr><td><b>Corner Spirits</b><br>Rachel Levy</td><td><span class="tag rev">Reviewed</span><span class="tag np">No POS</span></td><td>Dec 17</td></tr>
+<tr><td><b>Bay Ridge Liquor</b><br>Sam Ortiz</td><td><span class="tag tal">Talked</span></td><td>Dec 16</td></tr>
+<tr><td><b>Happy Paws Pet Shop</b><br>Lisa Grant</td><td><span class="tag clo">Closed</span><span class="tag ot">Other store</span></td><td>Dec 15</td></tr>
+<tr><td><b>Ave J Wines</b><br>Moshe Katz</td><td><span class="tag clo">Closed</span></td><td>Dec 12</td></tr>
+</table>
+<div class="why" style="margin-top:8px">Leads are never deleted. Closed leads keep their reason and can be opened again.</div>
+</div></div>
+
+<div><p class="cap">5. Super admin: one lead (the intake)</p><div class="c" style="width:470px">
+<h3>Main Street Liquors <span class="tag new" style="vertical-align:middle">New</span></h3>
+<div class="sec" style="margin-top:4px">Demo request</div>
+<div class="kv"><b>Dan Cohen</b>dan@mainstreetliquors.com, (718) 555-0142</div>
+<div class="kv"><b>Type / size</b>Liquor store, 12 aisles, about 4,000 items</div>
+<div class="kv"><b>POS / website</b>FirstChoice, mainstreetliquors.com</div>
+<div class="kv"><b>Best time</b>After 11 AM</div>
+<div class="kv"><b>More answers</b>3 of 3 pages answered <u>Show</u></div>
+<div class="sec">Status</div>
+<span class="bg">Reviewed</span><span class="b2">Talked</span><span class="b2">No POS</span><span class="b2">Close lead…</span>
+<label>Note<div class="in">FirstChoice, call after 11.</div></label>
+<div class="sec">Intake questions (ask on the call)</div>
+<div class="q"><b>1. How many stores, and where?</b> <span class="why">Why: each store gets its own setup, hours and shelf.</span><div class="in">One store, Brooklyn</div></div>
+<div class="q"><b>2. When do you want to go live?</b> <span class="why">Why: we plan the reads and research.</span><div class="in">March</div></div>
+<div class="q"><b>3. Who will do the work in the POS?</b> <span class="why">Why: the person who fixes the item lists.</span><div class="in">The son, Eli</div></div>
+<div class="why" style="margin-top:6px">… the full list from Workflow 109.4. The questions come from one list, so they are easy to change.</div>
+<div class="sec">Sample item file</div>
+<div class="kv">mainstreet-items.csv (212 KB) <u>Download</u> &nbsp; <u>Attach another</u></div>
+<span class="bg" style="margin-top:14px">Send the full application</span>
+<div class="why">Opens the application email, filled in with everything above. Nothing is asked twice.</div>
+</div></div>
+
+</div></body></html>
