@@ -90,3 +90,24 @@ Purpose: one place to find this again when it is time to reach out.
 **Notes:**
 - Lookup services charge per lookup and are meant for looking up one product at a time. Check whether their terms allow keeping a copy before using one to build a database.
 - Gregg's $1,000 for about 365,000 products with full-size pictures is far below anything listed here.
+
+## 8. Package 1 from Gregg (received Dec 23, 2026, data only, no pictures)
+
+7 Excel files, 35 columns each (the perishable file has 150, with nutrition).
+
+| File | Products | Valid UPCs | Full name | Maker | Size | ABV | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wine | 84,353 | 83,697 | 0 | 84,338 | 84,342 | 2 | Grape on almost all; region and appellation; 6,598 case UPCs |
+| Liquor | 56,326 | 55,902 | 56,326 | 55,629 | 56,323 | 56,309 | Very complete |
+| Beer | 8,904 | 8,715 | 8,904 | 8,904 | 7,799 | 4,799 | Pack and size in Container |
+| Ready-to-drink | 6,210 | 6,181 | 6,210 | 6,210 | 5,506 | 6,209 | |
+| Mixers | 2,629 | 2,614 | 2,629 | 2,601 | 2,319 | 2,628 | |
+| Gift sets | 2,318 | 2,315 | 2,318 | 2,318 | 2,316 | 2,318 | |
+| Perishable food | 7,143 | 3,391 | 3,752 | 1 | 0 | n/a | Deli and bulk; UPCs are store-made "2..." weight codes, not national UPCs; nutrition filled |
+
+- **Total:** 162,805 unique valid UPCs. No UPC appears twice within a file.
+- **Overlap:** we have 1,828 master UPCs in all, so at most about 1% of these are already ours.
+- **Wine has no full product name and no ABV.** Build the name from brand + grape + type (for example "Lini 910 Lambrusco Sparkling Wine").
+- **No dimensions or weight** in any file.
+- **Perishable file:** the "2..." codes are random-weight codes that change by store, so they can't be matched to a store's POS the way real UPCs can. Use it for names and nutrition only.
+- **Raw files:** the uploaded package (package_1.zip, 18 MB). Keep a copy in our storage once the catalog is approved.
