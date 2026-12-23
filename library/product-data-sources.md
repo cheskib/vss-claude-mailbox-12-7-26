@@ -1,6 +1,8 @@
 # Product data and picture sources
 
 Written Dec 22, 2026 by VSS Operations, from Cheski's review of Gregg London's offer.
+
+**Status (Dec 22, 2026, 10:45 PM):** parked. Cheski will come back to this later. Open items: full file link from Gregg, rights in writing, the reference catalog table OK through Workflow, and a storage plan check.
 Purpose: one place to find this again when it is time to reach out.
 
 ## 1. Gregg London (data broker) - BOUGHT
