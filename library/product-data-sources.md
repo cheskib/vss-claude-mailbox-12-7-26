@@ -71,3 +71,20 @@ Purpose: one place to find this again when it is time to reach out.
 ## 6. Related gap found
 
 - Products store height, width, length and weight, but these were never on the attribute list. That was sent to Workflow in OPS-093 to add as basic attributes.
+
+## 7. Open-market prices (looked up Dec 22, 2026; confirm with each seller)
+
+| Source | What you get | Price found |
+| --- | --- | --- |
+| Go-UPC | Lookup by UPC: name, picture, description | From $74.95/month for 5,000 lookups; up to 450,000/month on higher plans |
+| Barcode Lookup | Lookup by UPC, with pictures | $99/month (5,000 lookups) to $949/month (500,000 lookups) |
+| UPCitemdb | Lookup by UPC | $99/month (20,000 a day) or $699/month (150,000 a day); pictures not confirmed |
+| 1WorldSync | Full GDSN product data | Quote only. Estimates: $500 to $2,000/month mid-size; $25,000 to $90,000+/year large |
+| Syndigo | Full product data and studio pictures | Quote only. One estimate: about $46,000/year small business, $252,000/year enterprise |
+| SevenFifty | Alcohol data with label pictures and bottle shots | Quote only |
+| GS1 US (Verified by GS1) | Basic UPC facts | US retailer price not found |
+| State price books (for example Iowa, NC) | UPCs and wholesale cost, no pictures | Free |
+
+**Notes:**
+- Lookup services charge per lookup and are meant for looking up one product at a time. Check whether their terms allow keeping a copy before using one to build a database.
+- Gregg's $1,000 for about 365,000 products with full-size pictures is far below anything listed here.
