@@ -111,3 +111,19 @@ Purpose: one place to find this again when it is time to reach out.
 - **No dimensions or weight** in any file.
 - **Perishable file:** the "2..." codes are random-weight codes that change by store, so they can't be matched to a store's POS the way real UPCs can. Use it for names and nutrition only.
 - **Raw files:** stored in Supabase Storage, bucket `reference-data` (private), file `package 1.zip`, 18,031,024 bytes (checked: same size as the original). Uploaded Dec 23, 2026.
+
+## 9. First test: Midwood Wine POS vs Gregg package 1 (Dec 23, 2026)
+
+Read-only FirstChoice read (report API_Items): 7,772 active items. Saved as `reference-data/pos-reads/midwood-firstchoice-2026-12-23.json`.
+
+| Result | Items (unique UPCs) |
+| --- | --- |
+| No usable UPC | 470 items |
+| Usable UPCs | 6,969 |
+| Already in Master Data | 873 (13%) |
+| New, found in Gregg's data | 2,029 (29%) |
+| Found in neither | 4,067 (58%) |
+
+- In all, Gregg's data has 2,674 of Midwood's UPCs (38%).
+- Master + Gregg covers 2,902 of 6,969 (42%).
+- The "neither" list is mostly real national products (for example El Dorado 21, Willet 8 Year), not store codes. Package 1 is the first file; later files may fill more.
