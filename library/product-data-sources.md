@@ -110,4 +110,4 @@ Purpose: one place to find this again when it is time to reach out.
 - **Wine has no full product name and no ABV.** Build the name from brand + grape + type (for example "Lini 910 Lambrusco Sparkling Wine").
 - **No dimensions or weight** in any file.
 - **Perishable file:** the "2..." codes are random-weight codes that change by store, so they can't be matched to a store's POS the way real UPCs can. Use it for names and nutrition only.
-- **Raw files:** the uploaded package (package_1.zip, 18 MB). Keep a copy in our storage once the catalog is approved.
+- **Raw files:** stored in Supabase Storage, bucket `reference-data` (private), file `package 1.zip`, 18,031,024 bytes (checked: same size as the original). Uploaded Dec 23, 2026.
