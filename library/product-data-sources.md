@@ -1,0 +1,73 @@
+# Product data and picture sources
+
+Written Dec 22, 2026 by VSS Operations, from Cheski's review of Gregg London's offer.
+Purpose: one place to find this again when it is time to reach out.
+
+## 1. Gregg London (data broker) - BOUGHT
+
+- **Who:** Gregg London, data broker. Site: upcdata4bevalc.com.
+- **Deal (Dec 22, 2026):** $1,000 for about 365,000 products with pictures.
+  - About 165,000 beer, wine and liquor products.
+  - Over 200,000 supermarket products: perishables, shelf-stable and the rest.
+- **Updates:** he says he gets new products every day. Earlier emails mentioned quarterly updates "in perpetuity". Get the update terms in writing.
+- **Still to get in writing:** that VSS may show the data and pictures on store websites.
+- **Delivery:** to be confirmed. Plan: Dropbox link, copied cloud to cloud into our storage. See section 5.
+
+### What his sample showed (454 products, 149 columns)
+
+- **Good:**
+  - UPC on 451 of 454 rows. 433 pass the check digit. No UPC appears twice.
+  - Brand, maker, category, container and country on every row.
+  - Size on about 70% of rows. ABV and full product name on about 67%.
+  - Kosher marks (OU, OK, Passover, Mevushal) on 41 wine rows.
+- **Weak:**
+  - Wine rows often have no full name and no ABV.
+  - The nutrition and allergen columns are almost all empty. Liquor doesn't need them.
+  - No dimensions or weight in the sample. Ask whether the full file has them.
+  - Case pack is on only 9 rows.
+- **Leading zero:** Excel dropped it on most UPCs. Pad to 12 digits before matching.
+- **Overlap:** only 52 of his 451 UPCs were already in our database, 20 of them as master products. Almost 9 in 10 were new to us.
+
+### His pictures (15 checked by eye, then the folder in Google Drive)
+
+- 2000 x 2000 pixels, pure white background, straight-on front, whole product, sharp labels.
+- Each size of a product has its own picture.
+- File names are the 14-digit UPC plus a view code, for example `00080480275303_A1C1.jpg`. This is the GS1 Product Image Specification naming, so each picture matches its UPC with no guessing.
+- Cheski's copy: Google Drive > Projects > VSS > VSS Images.
+
+## 2. Where product data comes from (industry)
+
+1. **GS1 US:** issues every UPC. Brands enter basic facts in "Verified by GS1": brand, name, size and a picture link. Paid. Tells you who owns a UPC.
+2. **GDSN (Global Data Synchronization Network):** where manufacturers send full product data to retailers. Big retailers require it. Run by data pools such as Syndigo, 1WorldSync and Salsify. Expensive.
+3. **TTB COLA public registry (alcohol only):** every US alcohol label must be federally approved. Updated daily and free. Has brand, type, ABV, label scans and the approval date. Label scans are flat, so they aren't shelf pictures. Good for finding new liquor products.
+4. **Distributors and states:** catalogs from distributors such as Southern Glazer's and RNDC, and monthly state liquor price lists with UPCs.
+
+## 3. Where product pictures come from (industry)
+
+1. **Photo studios that brands pay.** Gladson and ItemMaster are well-known examples, both now part of Syndigo. They shoot on white from set angles, name files by UPC and view code, and send them to retailers.
+2. **The brand's own picture link** in GS1 or GDSN.
+3. **Retailer websites.** Usually the same studio pictures, but smaller and renamed.
+4. **TTB label scans** for alcohol: flat labels only.
+
+**What we know about Gregg's pictures:** his file names follow the GS1 standard. That points to the normal industry picture supply rather than pictures copied from websites. Which company is behind them is not known. Ask him.
+
+**Not confirmed:** the exact meaning of each letter in "A1C1". It is believed to be the main front view.
+
+## 4. How we use it (Cheski, Dec 22, 2026)
+
+- **Do not load everything into Master Data.** Only take what we need.
+- Keep the full list as a **reference catalog**, by UPC.
+- When a store's POS shows a UPC we don't have, pull that product and its picture from the catalog into Master Data.
+- The reference catalog is a new table, so it needs Cheski's OK through Workflow first.
+- **Required to go live:** UPC, brand, name, size, type and picture. The detail attributes (wine sweetness, mash bill and so on) and case pack are extras.
+
+## 5. Storage and moving the files
+
+- **Data:** under 1 GB. Fine in our database.
+- **Pictures:** about 1.2 MB each, so roughly 440 GB for 365,000. Copies for the shelf at about 600 px are around 80 KB each, about 30 GB in all.
+- **Where:** Supabase Storage, which already holds our 11,114 pictures, costs about $9 a month for 440 GB. Cloudflare R2 would be about $7 a month. Check our Supabase plan's limit first.
+- **How:** cloud to cloud from Dropbox through Dropbox's official connection (api.dropboxapi.com and content.dropboxapi.com), with a Dropbox key Cheski makes once. Copy one file at a time, keep a done list, and resume if stopped. Expect one or more nights.
+
+## 6. Related gap found
+
+- Products store height, width, length and weight, but these were never on the attribute list. That was sent to Workflow in OPS-093 to add as basic attributes.
