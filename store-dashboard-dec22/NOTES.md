@@ -82,3 +82,6 @@ PICTURE NUMBERS (Cheski asked): yellow "Picture N" at top left, fp/num.py; every
 - OPS-096/097: columns NOT run, StorePosFeed table is missing on live DB (on PR 1227 only). Asked Cheski for the table OK. Alert pictures 2-4 downloaded (wf102-*.png), show him one at a time before PR 1227 merge. Picture 25 still open.
 - WF-119 sent: StorePosFeed table + 4 columns APPROVED (typed). Picture 25 being asked again. Next WF-120.
 - STOPPED for the night (typed): finish the store dashboard (Main Street Wines) tomorrow. Start with Picture 25, unanswered.
+- OPS-098/099: table + 4 columns ARE on the live DB, live site OK. PR 1254 merged. PR 1255 (dimensions) and reference list being built; Ops will send a picture of each before merging. Told Cheski the table is in.
+- OPS-100: reference list on PR 1256; picture wf117.png to show Cheski (needs number, whose-screen line) after dashboard. 159,412 liquor products, not 365,000 (that's with groceries): fix 1.18B text. WF-120 sent: without permission, found items must still go to research, not get stuck. Next WF-121.
+- OPS-101: ReferenceProduct table live, 159,412 rows loaded, permission gate fixed. PR 1256 green (4a4d3ec), unmerged, waits for Cheski's OK on wf117.png. Nothing is used on stores until Gregg's written permission: TELL Cheski that. 
