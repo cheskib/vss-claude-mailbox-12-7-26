@@ -1,0 +1,1845 @@
+From ec3437cd0d1ad1b9283e2c5abd684aa113852558 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 02:34:56 +0000
+Subject: [PATCH 1/9] Workflows mock-up with Cheski (Dec 8): side-by-side big
+ map, 23 v3, 75, Workflow 1 from the POS, set asides, Workflow 8 redrawn
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ app/admin/workflows/all/page.tsx              |   6 +-
+ components/admin/workflows/FlowMap.tsx        | 239 ++++++
+ .../admin/workflows/WorkflowDiagram.tsx       |   2 +-
+ lib/workflows/bigMap.ts                       |   7 +-
+ lib/workflows/customerSetup.ts                | 152 +---
+ lib/workflows/posAnalysis.ts                  | 740 ++++++++++++++----
+ 6 files changed, 878 insertions(+), 268 deletions(-)
+ create mode 100644 components/admin/workflows/FlowMap.tsx
+
+diff --git a/app/admin/workflows/all/page.tsx b/app/admin/workflows/all/page.tsx
+index 855fa3a..3d05d05 100644
+--- a/app/admin/workflows/all/page.tsx
++++ b/app/admin/workflows/all/page.tsx
+@@ -1,7 +1,7 @@
+ import { platformPageAccess } from '@/lib/access/page.server'
+ import { MAP_FINAL_OBJECTIVE, MAP_NEXT, MAP_NEXT_LABELS, MAP_OBJECTIVES, MAP_STAGES, MAP_TO_OBJECTIVE, mapWorkflows } from '@/lib/workflows/bigMap'
+ import { WorkflowsHeader } from '@/components/admin/workflows/WorkflowParts'
+-import BigMap from '@/components/admin/workflows/BigMap'
++import FlowMap from '@/components/admin/workflows/FlowMap'
+ 
+ // ════════════════════════════════════════════════════════════════════════════
+ //  /admin/workflows/all : the big map, every workflow on one page that scrolls
+@@ -23,8 +23,8 @@ export default async function BigMapPage() {
+   return (
+     <div className="min-h-screen bg-slate-50">
+       <WorkflowsHeader title="All workflows: the big map" back={{ label: 'Workflows', href: '/admin/workflows' }} />
+-      <main className="mx-auto max-w-[760px] px-4 py-4 pb-16">
+-        <BigMap stages={MAP_STAGES} workflows={mapWorkflows()} next={MAP_NEXT} objectives={MAP_OBJECTIVES}
++      <main className="px-3 py-2">
++        <FlowMap stages={MAP_STAGES} workflows={mapWorkflows()} next={MAP_NEXT} objectives={MAP_OBJECTIVES}
+           finalObjective={MAP_FINAL_OBJECTIVE} toObjective={MAP_TO_OBJECTIVE} nextLabels={MAP_NEXT_LABELS} />
+       </main>
+     </div>
+diff --git a/components/admin/workflows/FlowMap.tsx b/components/admin/workflows/FlowMap.tsx
+new file mode 100644
+index 0000000..d93da15
+--- /dev/null
++++ b/components/admin/workflows/FlowMap.tsx
+@@ -0,0 +1,239 @@
++'use client'
++
++import Link from 'next/link'
++import { useEffect, useMemo, useRef, useState } from 'react'
++import type { MapItem, MapStage, MapWorkflow } from '@/lib/workflows/bigMap'
++
++// ════════════════════════════════════════════════════════════════════════════
++//  The big map, side by side (Cheski, Dec 8, 2026: "I have to scroll down in
++//  order to see two different things going on simultaneously"). Each stage is
++//  a column, left to right, with the objectives last. Arrows show what leads
++//  where, across columns too. Point at a card: only what it connects to stays
++//  lit. Click: opens the workflow. Fit, + and − zoom; drag the background to move.
++// ════════════════════════════════════════════════════════════════════════════
++
++interface Props {
++  stages: MapStage[]
++  workflows: Record<number, MapWorkflow>
++  next: Record<number, number[]>
++  nextLabels: Record<string, string>
++  objectives: Record<string, string>
++  finalObjective: string
++  toObjective: Record<number, string[]>
++}
++
++type Node =
++  | { key: string; kind: 'wf'; id: number; x: number; y: number; w: number; h: number }
++  | { key: string; kind: 'grp'; label: string; ids: number[]; x: number; y: number; w: number; h: number }
++  | { key: string; kind: 'start'; text: string; x: number; y: number; w: number; h: number }
++  | { key: string; kind: 'side'; text: string; x: number; y: number; w: number; h: number }
++  | { key: string; kind: 'obj'; id: string; text: string; x: number; y: number; w: number; h: number }
++interface Edge { a: string; b: string; kind: 'chain' | 'tree' | 'next' | 'obj'; label?: string }
++
++const COL = 250, GAP = 110, TOP = 88, PAD = 20, CARD = 58, IND = 18
++
++function layout(p: Props) {
++  const nodes: Node[] = [], edges: Edge[] = []
++  const seen = new Set<string>()
++  const edge = (e: Edge) => { const k = e.a + '>' + e.b; if (!seen.has(k) && e.a !== e.b) { seen.add(k); edges.push(e) } }
++  let height = 0
++  p.stages.forEach((st, si) => {
++    const x0 = PAD + si * (COL + GAP)
++    let y = TOP
++    const walk = (items: MapItem[], depth: number, parent: string | null) => {
++      let prev: string | null = null
++      let prevChain = false
++      items.forEach((it, ii) => {
++        const x = x0 + depth * IND, w = COL - depth * IND
++        if ('start' in it) {
++          const h = 20 + Math.ceil(it.start.length / 34) * 15
++          const key = `s${si}-${ii}`
++          nodes.push({ key, kind: 'start', text: it.start, x, y, w, h }); y += h + 12
++          if (it.go) edge({ a: `w${it.go}`, b: key, kind: 'next' })
++          prev = key; prevChain = true
++        } else if ('side' in it) {
++          nodes.push({ key: `t${si}-${ii}-${depth}`, kind: 'side', text: it.side, x, y: y + 4, w, h: 18 }); y += 26
++          prev = null; prevChain = false
++        } else if ('grp' in it) {
++          const h = 24 + it.ids.length * 18
++          const key = `g${si}-${depth}-${ii}-${parent}`
++          nodes.push({ key, kind: 'grp', label: it.grp, ids: it.ids, x, y, w, h }); y += h + 10
++          if (parent) edge({ a: parent, b: key, kind: 'tree' })
++        } else {
++          const key = `w${it.id}`
++          nodes.push({ key, kind: 'wf', id: it.id, x, y, w, h: CARD }); y += CARD + 14
++          if (parent) edge({ a: parent, b: key, kind: 'tree' })
++          else if (prev && prevChain) edge({ a: prev, b: key, kind: 'chain' })
++          if (it.kids) walk(it.kids, depth + 1, key)
++          prev = key; prevChain = !!it.chain
++        }
++      })
++    }
++    walk(st.items, 0, null)
++    height = Math.max(height, y)
++  })
++  // Objectives: the last column.
++  const ox = PAD + p.stages.length * (COL + GAP)
++  let oy = TOP
++  for (const [id, text] of Object.entries(p.objectives)) {
++    const h = 30 + Math.ceil(text.length / 34) * 15
++    nodes.push({ key: id, kind: 'obj', id, text, x: ox, y: oy, w: COL, h }); oy += h + (id === p.finalObjective ? 14 : 40)
++    if (id !== p.finalObjective) edge({ a: id, b: p.finalObjective, kind: 'obj' })
++  }
++  height = Math.max(height, oy)
++  for (const [a, bs] of Object.entries(p.next)) for (const b of bs) edge({ a: `w${a}`, b: `w${b}`, kind: 'next', label: p.nextLabels[`${a}>${b}`] })
++  for (const [a, os] of Object.entries(p.toObjective)) for (const o of os) edge({ a: `w${a}`, b: o, kind: 'obj' })
++  // A workflow inside a set-aside group points at the group.
++  const where: Record<string, Node> = {}
++  for (const n of nodes) { where[n.key] = n; if (n.kind === 'grp') for (const id of n.ids) where[`w${id}`] ??= n }
++  return { nodes, edges: edges.filter(e => where[e.a] && where[e.b]), where, width: ox + COL + PAD, height: height + PAD }
++}
++
++function path(a: Node, b: Node, e: Edge) {
++  const ay = a.y + Math.min(a.h / 2, 29), by = b.y + Math.min(b.h / 2, 29)
++  if (e.kind === 'tree') { const x = a.x + 8; return `M${x},${a.y + a.h} V${by} H${b.x}` }
++  if (e.kind === 'chain' && Math.abs(a.x - b.x) < COL / 2) return `M${a.x + 20},${a.y + a.h} V${b.y}`
++  if (b.x > a.x + a.w - 1) { const x1 = a.x + a.w, x2 = b.x, m = (x2 - x1) / 2; return `M${x1},${ay} C${x1 + m},${ay} ${x2 - m},${by} ${x2},${by}` }
++  if (b.x + b.w < a.x + 1) { const x1 = a.x, x2 = b.x + b.w, m = (x1 - x2) / 2; return `M${x1},${ay} C${x1 - m},${ay} ${x2 + m},${by} ${x2},${by}` }
++  const x1 = a.x + a.w, x2 = b.x + b.w, out = Math.max(x1, x2) + 30 + Math.min(40, Math.abs(by - ay) / 12)
++  return `M${x1},${ay} C${out},${ay} ${out},${by} ${x2},${by}`
++}
++
++const STATUS = { finished: 'Finished', draft: 'Draft', 'not-drawn': 'Not drawn yet' } as const
++const LIVE: Record<string, string> = { built: 'Live', mostly: 'Mostly live', partly: 'Partly live' }
++
++export default function FlowMap(p: Props) {
++  const { nodes, edges, where, width, height } = useMemo(() => layout(p), [p])
++  const box = useRef<HTMLDivElement>(null)
++  const [scale, setScale] = useState(1)
++  const [hover, setHover] = useState<string | null>(null)
++  const [tip, setTip] = useState<{ id: number; x: number; y: number } | null>(null)
++  const fit = () => { const el = box.current; if (el) setScale(Math.min(1, Math.max(0.35, (el.clientWidth - 8) / width))) }
++  useEffect(() => { fit() }, [width]) // eslint-disable-line react-hooks/exhaustive-deps
++
++  // Drag the background to move around.
++  const drag = useRef<{ x: number; y: number; l: number; t: number } | null>(null)
++  const down = (e: React.MouseEvent) => {
++    if ((e.target as HTMLElement).closest('a,button,.fm-card,.fm-grp')) return
++    const el = box.current!; drag.current = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop }
++  }
++  const move = (e: React.MouseEvent) => { const d = drag.current, el = box.current; if (d && el) { el.scrollLeft = d.l - (e.clientX - d.x); el.scrollTop = d.t - (e.clientY - d.y) } }
++
++  const lit = useMemo(() => {
++    if (!hover) return null
++    const s = new Set([hover])
++    for (const e of edges) { const a = where[e.a].key, b = where[e.b].key; if (a === hover) s.add(b); if (b === hover) s.add(a) }
++    return s
++  }, [hover, edges, where])
++  const on = (k: string) => !lit || lit.has(k)
++
++  const wf = (id: number) => p.workflows[id]
++  return (
++    <div className="flowmap">
++      <style>{CSS}</style>
++      <div className="fm-bar">
++        <span className="fm-key"><i className="finished" />Finished <i className="draft" />Draft <i className="not-drawn" />Not drawn yet</span>
++        <span>Point at a card to see what it connects to. Click to open. Drag the background to move.</span>
++        <span className="fm-zoom">
++          <button onClick={() => setScale(s => Math.max(0.3, +(s - 0.1).toFixed(2)))}>−</button>
++          <button onClick={fit}>Fit</button>
++          <button onClick={() => setScale(s => Math.min(1.5, +(s + 0.1).toFixed(2)))}>+</button>
++        </span>
++      </div>
++      <div className="fm-box" ref={box} onMouseDown={down} onMouseMove={move} onMouseUp={() => { drag.current = null }} onMouseLeave={() => { drag.current = null }}>
++        <div style={{ width: width * scale, height: height * scale }}>
++          <div className="fm-canvas" style={{ width, height, transform: `scale(${scale})` }}>
++            {p.stages.map((st, si) => (
++              <div key={si} className="fm-stage" style={{ left: PAD + si * (COL + GAP) - 10, width: COL + 20, height: height - 6 }}>
++                <b>{st.title}</b><span>{st.desc}</span>
++              </div>
++            ))}
++            <div className="fm-stage obj" style={{ left: PAD + p.stages.length * (COL + GAP) - 10, width: COL + 20, height: height - 6 }}>
++              <b>Objectives</b><span>Where it all ends up.</span>
++            </div>
++            <svg width={width} height={height} className="fm-svg">
++              <defs>
++                <marker id="fm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888780" /></marker>
++                <marker id="fm-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#185fa5" /></marker>
++              </defs>
++              {edges.map((e, i) => {
++                const a = where[e.a], b = where[e.b], hot = !!lit && (a.key === hover || b.key === hover)
++                return <path key={i} d={path(a, b, e)} fill="none" stroke={hot ? '#185fa5' : '#a8a69c'} strokeWidth={hot ? 2.2 : 1.2}
++                  strokeDasharray={e.kind === 'obj' ? '4 3' : undefined} opacity={lit && !hot ? 0.12 : 1} markerEnd={`url(#${hot ? 'fm-b' : 'fm-a'})`} />
++              })}
++            </svg>
++            {nodes.map(n => {
++              const st = { left: n.x, top: n.y, width: n.w, minHeight: n.h, opacity: on(n.key) ? 1 : 0.25 }
++              if (n.kind === 'start') return <div key={n.key} className="fm-start" style={st} onMouseEnter={() => setHover(n.key)} onMouseLeave={() => setHover(null)}><b>Starts from</b> {n.text}</div>
++              if (n.kind === 'side') return <div key={n.key} className="fm-side" style={{ ...st, minHeight: undefined }}>{n.text}</div>
++              if (n.kind === 'obj') return (
++                <div key={n.key} className={`fm-obj${n.id === p.finalObjective ? ' final' : ''}`} style={st} onMouseEnter={() => setHover(n.key)} onMouseLeave={() => setHover(null)}>
++                  <b>Objective {n.id.slice(1)}{n.id === p.finalObjective ? ': the end goal' : ''}</b>{n.text}
++                </div>)
++              if (n.kind === 'grp') return (
++                <div key={n.key} className="fm-grp" style={{ ...st, height: n.h }} onMouseEnter={() => setHover(n.key)} onMouseLeave={() => setHover(null)}>
++                  <div className="gt">{n.label}</div>
++                  {n.ids.map(id => { const w = wf(id); return w && (
++                    <Link key={id} href={w.href} className={`fm-chip ${w.status}`} title={w.summary || STATUS[w.status]}>{id}: {w.name.replace(/^Set aside: /, '')}</Link>) })}
++                </div>)
++              const w = wf(n.id); if (!w) return null
++              return (
++                <Link key={n.key} href={w.href} className={`fm-card ${w.status}`} style={{ ...st, height: n.h }}
++                  onMouseEnter={e => { setHover(n.key); setTip({ id: n.id, x: e.clientX, y: e.clientY }) }}
++                  onMouseMove={e => setTip({ id: n.id, x: e.clientX, y: e.clientY })}
++                  onMouseLeave={() => { setHover(null); setTip(null) }}>
++                  <span className="n">{n.id}</span>
++                  <span className="t">{w.name}</span>
++                  {w.built && w.built !== 'not' && <span className="live">{LIVE[w.built]}</span>}
++                </Link>)
++            })}
++          </div>
++        </div>
++      </div>
++      {tip && wf(tip.id) && (
++        <div className="fm-tip" style={{ left: Math.min(tip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 330), top: tip.y + 16 }}>
++          <b>{tip.id}: {wf(tip.id).name}</b>
++          <span className="s">{STATUS[wf(tip.id).status]}{wf(tip.id).built && wf(tip.id).built !== 'not' ? ' · ' + LIVE[wf(tip.id).built] : ''}</span>
++          {wf(tip.id).summary}
++        </div>
++      )}
++    </div>
++  )
++}
++
++const CSS = `
++.flowmap{--fin-bg:#e6f1fb;--fin:#185fa5;--dr-bg:#faeeda;--dr:#854f0b;--nd-bg:#f6f5f1;--nd:#888780;color:#2c2c2a;font-family:Arial,Helvetica,sans-serif}
++.flowmap .fm-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:#5f5e5a;padding:6px 2px}
++.flowmap .fm-key i{display:inline-block;width:12px;height:10px;border:1px solid;border-radius:3px;margin:0 4px -1px 8px}
++.flowmap .fm-key i:first-child{margin-left:0}
++.flowmap .fm-zoom{margin-left:auto;display:flex;gap:4px}
++.flowmap .fm-zoom button{border:1px solid #b4b2a9;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer}
++.flowmap .fm-box{overflow:auto;height:calc(100vh - 150px);min-height:420px;border:1px solid #d3d1c7;border-radius:8px;background:#fbfaf7;cursor:grab}
++.flowmap .fm-canvas{position:relative;transform-origin:0 0}
++.flowmap .fm-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
++.flowmap .fm-stage{position:absolute;top:6px;border-radius:12px;background:#f1efe8;padding:8px 10px}
++.flowmap .fm-stage b{display:block;font-size:14px}
++.flowmap .fm-stage span{display:block;font-size:11.5px;color:#5f5e5a;line-height:1.3}
++.flowmap .fm-stage.obj{background:#eaf3de}
++.flowmap .fm-card,.flowmap .fm-start,.flowmap .fm-obj,.flowmap .fm-grp,.flowmap .fm-side{position:absolute;box-sizing:border-box;transition:opacity .12s}
++.flowmap .fm-card{display:block;border:1.5px solid;border-radius:10px;padding:6px 8px 6px 34px;text-decoration:none;color:inherit;font-size:13px;line-height:1.25;overflow:hidden;cursor:pointer}
++.flowmap .fm-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.18)}
++.flowmap .fm-card .n{position:absolute;left:8px;top:6px;font-weight:bold;font-size:12px}
++.flowmap .fm-card .t{font-weight:bold;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
++.flowmap .live{display:inline-block;margin-top:2px;font-size:9.5px;font-weight:bold;color:#fff;background:#0f6e56;border-radius:8px;padding:0 6px}
++.flowmap .finished{background:var(--fin-bg);border-color:var(--fin)}
++.flowmap .draft{background:var(--dr-bg);border-color:var(--dr)}
++.flowmap .not-drawn{background:var(--nd-bg);border-color:var(--nd);border-style:dashed}
++.flowmap .fm-start{border-left:4px solid var(--fin);background:#fff;border-radius:6px;padding:5px 8px;font-size:12px;line-height:1.3}
++.flowmap .fm-start b{color:var(--fin)}
++.flowmap .fm-side{font-size:11.5px;font-weight:bold;color:#5f5e5a}
++.flowmap .fm-grp{border:1.5px dashed var(--dr);border-radius:10px;padding:4px 6px;background:#fff;overflow:hidden}
++.flowmap .fm-grp .gt{font-size:11.5px;font-weight:bold;color:var(--dr);margin-bottom:2px}
++.flowmap .fm-chip{display:block;font-size:11.5px;line-height:16px;height:16px;margin-bottom:2px;border:1px dashed var(--nd);border-radius:5px;padding:0 5px;color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.flowmap .fm-chip.draft{border-style:solid}.flowmap .fm-chip.finished{border-style:solid}
++.flowmap .fm-obj{border:1.5px solid #3b6d11;background:#fff;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.3}
++.flowmap .fm-obj b{display:block;color:#3b6d11;font-size:12.5px}
++.flowmap .fm-obj.final{background:#eaf3de;border-width:2.5px}
++.flowmap .fm-tip{position:fixed;z-index:40;max-width:310px;background:#fff;border:1px solid #888780;border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none}
++.flowmap .fm-tip b{display:block}.flowmap .fm-tip .s{display:block;color:#5f5e5a;font-size:11.5px;margin-bottom:3px}
++`
+diff --git a/components/admin/workflows/WorkflowDiagram.tsx b/components/admin/workflows/WorkflowDiagram.tsx
+index c2fc1fd..9885fac 100644
+--- a/components/admin/workflows/WorkflowDiagram.tsx
++++ b/components/admin/workflows/WorkflowDiagram.tsx
+@@ -115,7 +115,7 @@ export default function WorkflowDiagram({ workflow, groupSlug, linkable }: { wor
+         <div role="tooltip" className="absolute z-10 w-[280px] max-w-[85vw] -translate-x-1/2 rounded-lg border border-[#888780] bg-white px-3 py-2.5 text-[13px] leading-snug text-[#2C2C2A] shadow-lg"
+           style={{ ...pct(Math.min(Math.max(open.x + open.w - 12, 150), WIDTH - 150), open.y + 26) }}>
+           <p className="mb-1 text-[11px] text-[#5F5E5A]">{open.id} · {open.title}</p>
+-          <p><LinkedText text={open.help} groupSlug={groupSlug} linkable={linkable} /></p>
++          <p className="whitespace-pre-line"><LinkedText text={open.help} groupSlug={groupSlug} linkable={linkable} /></p>
+         </div>
+       )}
+     </div>
+diff --git a/lib/workflows/bigMap.ts b/lib/workflows/bigMap.ts
+index 4a7e81e..1369e41 100644
+--- a/lib/workflows/bigMap.ts
++++ b/lib/workflows/bigMap.ts
+@@ -20,7 +20,7 @@ export interface MapStage { title: string; desc: string; items: MapItem[] }
+ 
+ /** Which workflow leads to which (the "Then" tags). */
+ export const MAP_NEXT: Record<number, number[]> = {
+-  24: [1], 2: [11, 13], 13: [11], 3: [25], 5: [4, 25], 7: [6, 25], 16: [25], 20: [19], 19: [42], 21: [5, 25], 22: [4, 6], 17: [18],
++  24: [75], 2: [11, 13], 13: [11], 3: [25], 5: [4, 25], 7: [6, 25], 16: [25], 20: [19], 19: [42], 21: [5, 25], 22: [4, 6], 17: [18],
+   27: [28], 28: [29, 42], 29: [30], 30: [31], 31: [32], 40: [30], 41: [28],
+   42: [43], 43: [44], 44: [45], 45: [46], 46: [47], 47: [48], 48: [32],
+   1: [69], 69: [42], 70: [69], 72: [70], 71: [74],
+@@ -44,9 +44,10 @@ export const MAP_TO_OBJECTIVE: Record<number, string[]> = { 24: ['O1'], 25: ['O2
+ 
+ export const MAP_STAGES: MapStage[] = [
+   { title: '1. New customer setup', desc: 'A store signs up and gets its people in.', items: [
+-    { start: 'From our website: a store signs up.' }, { id: 23, chain: true }, { id: 24 }] },
++    { start: 'You: an invitation from admin, after a talk with the store.' }, { id: 23, chain: true }, { id: 24 }] },
+   { title: '2. New customer POS analysis', desc: "Every item in the store's POS file finds its place.", items: [
+-    { start: '24: the store sends its POS file, or uploads a spreadsheet.', go: 24 },
++    { start: '24: the store is signed up and its people are in.', go: 24 },
++    { id: 75, chain: true },
+     { id: 1, kids: [
+       { grp: 'Lists sent back to the store', ids: [8, 9, 10, 11, 13] },
+       { id: 2 }, { id: 3 },
+diff --git a/lib/workflows/customerSetup.ts b/lib/workflows/customerSetup.ts
+index 5bb53e0..eea7a4d 100644
+--- a/lib/workflows/customerSetup.ts
++++ b/lib/workflows/customerSetup.ts
+@@ -11,11 +11,11 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+   "id": 23,
+   "name": "Customer application",
+   "status": "draft",
+-  "version": "2",
+-  "cameFrom": "Our website",
++  "version": "3",
++  "cameFrom": "You: an invitation from admin, after a talk with the store",
+   "done": "The store wants to sign up",
+   "objective": "Know who they are and how to reach them",
+-  "note": "The customer fills it out. Cheski can also fill it out for them.",
++  "note": "You invite the store after a talk. No confirm-your-email step: the invitation went to their email, so clicking the link proves it.",
+   "later": [
+    "The application questions are a first draft; more will come.",
+    "Terms of service and agreement need to be written.",
+@@ -30,12 +30,12 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "start",
+-    "title": "Start: a store signs up",
++    "title": "Start: Cheski sends an invitation",
+     "lines": [
+-     "On our website"
++     "After a talk with the store, from admin"
+     ],
+     "pending": false,
+-    "help": "A store wants to join VSS and starts the online application. Cheski can also fill it out for them. Example: a wine shop clicks Get started."
++    "help": "A store never signs up by itself from the website. The store gets in touch, you talk with them, then you send an invitation from admin (Stores, Add a new store). The email link works for 7 days, and clicking it is proof the email is theirs. Example: after a call with Main Street Wines, you invite Dana, the owner."
+    },
+    {
+     "id": "23.2",
+@@ -57,48 +57,6 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "y": 362,
+     "w": 240,
+     "h": 56,
+-    "kind": "step",
+-    "title": "Confirm their email",
+-    "lines": [
+-     "We send a link to click"
+-    ],
+-    "pending": false,
+-    "help": "We email a link to the address they gave. Clicking it proves the email is real and theirs. Example: Confirm your email for Main Street Wines."
+-   },
+-   {
+-    "id": "23.4",
+-    "x": 40,
+-    "y": 458,
+-    "w": 240,
+-    "h": 56,
+-    "kind": "question",
+-    "title": "Email confirmed?",
+-    "lines": [
+-     "They clicked the link"
+-    ],
+-    "pending": false,
+-    "help": "Did they click the link? Example: clicked the same day: yes. Nothing after 2 days: no."
+-   },
+-   {
+-    "id": "23.4A",
+-    "x": 400,
+-    "y": 458,
+-    "w": 240,
+-    "h": 56,
+-    "kind": "step",
+-    "title": "Send it again",
+-    "lines": [
+-     "A reminder with a new link"
+-    ],
+-    "pending": false,
+-    "help": "We send a reminder with a new link. Example: a second email the next morning."
+-   },
+-   {
+-    "id": "23.5",
+-    "x": 40,
+-    "y": 554,
+-    "w": 240,
+-    "h": 56,
+     "kind": "act",
+     "title": "Accept the terms",
+     "lines": [
+@@ -108,9 +66,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "They read and accept our terms of service and agreement. They can download a copy. Example: they tick I accept and download the PDF."
+    },
+    {
+-    "id": "23.6",
++    "id": "23.4",
+     "x": 40,
+-    "y": 650,
++    "y": 458,
+     "w": 240,
+     "h": 56,
+     "kind": "act",
+@@ -122,9 +80,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "The store signs a permission letter online: they type their name and tick I agree. It lets VSS contact their POS company to get their item file. We keep the date, time and name, and they can download a copy. Example: the owner signs, and we call their POS company for the file."
+    },
+    {
+-    "id": "23.7",
++    "id": "23.5",
+     "x": 40,
+-    "y": 746,
++    "y": 554,
+     "w": 240,
+     "h": 56,
+     "kind": "owner",
+@@ -136,9 +94,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "Cheski looks over the application. Example: the billing contact is missing."
+    },
+    {
+-    "id": "23.8",
++    "id": "23.6",
+     "x": 40,
+-    "y": 842,
++    "y": 650,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -150,9 +108,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "Does the application have everything we need to start? Example: all filled: yes. No POS system named: no."
+    },
+    {
+-    "id": "23.8A",
++    "id": "23.6A",
+     "x": 400,
+-    "y": 842,
++    "y": 650,
+     "w": 240,
+     "h": 56,
+     "kind": "step",
+@@ -164,9 +122,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "We ask for what is missing, the way they said they like to be reached. Example: a WhatsApp to the manager: which POS do you use?"
+    },
+    {
+-    "id": "23.9",
++    "id": "23.7",
+     "x": 40,
+-    "y": 938,
++    "y": 746,
+     "w": 240,
+     "h": 56,
+     "kind": "step",
+@@ -178,9 +136,9 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "help": "We send a welcome with the next steps and their go-live date. Example: Welcome to VSS. Next: upload your POS file. Going live Jan 15."
+    },
+    {
+-    "id": "23.10",
++    "id": "23.8",
+     "x": 40,
+-    "y": 1034,
++    "y": 842,
+     "w": 600,
+     "h": 56,
+     "kind": "objective",
+@@ -200,7 +158,7 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,226 V264",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+@@ -209,7 +167,7 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,322 V360",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+@@ -218,18 +176,6 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,418 V456",
+     "labelAt": null,
+-    "anchor": "middle"
+-   },
+-   {
+-    "src": "",
+-    "to": "",
+-    "kind": "yes",
+-    "label": "Yes",
+-    "path": "M160,514 V552",
+-    "labelAt": [
+-     168,
+-     538
+-    ],
+     "anchor": "start"
+    },
+    {
+@@ -237,37 +183,28 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "to": "",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,610 V648",
+-    "labelAt": null,
+-    "anchor": "middle"
+-   },
+-   {
+-    "src": "",
+-    "to": "",
+-    "kind": "plain",
+-    "label": null,
+-    "path": "M160,706 V744",
++    "path": "M160,514 V552",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+     "to": "",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,802 V840",
++    "path": "M160,610 V648",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+     "to": "",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M160,898 V936",
++    "path": "M160,706 V744",
+     "labelAt": [
+      168,
+-     922
++     729
+     ],
+     "anchor": "start"
+    },
+@@ -276,51 +213,30 @@ export const CUSTOMER_SETUP_WORKFLOWS: Workflow[] = [
+     "to": "",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,994 V1032",
+-    "labelAt": null,
+-    "anchor": "middle"
+-   },
+-   {
+-    "src": "",
+-    "to": "",
+-    "kind": "no",
+-    "label": "No",
+-    "path": "M280,486 H398",
+-    "labelAt": [
+-     340,
+-     478
+-    ],
+-    "anchor": "middle"
+-   },
+-   {
+-    "src": "",
+-    "to": "",
+-    "kind": "plain",
+-    "label": null,
+-    "path": "M520,458 V390 H282",
++    "path": "M160,802 V840",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+     "to": "",
+     "kind": "no",
+     "label": "No",
+-    "path": "M280,870 H398",
++    "path": "M280,678 H398",
+     "labelAt": [
+-     340,
+-     862
++     300,
++     672
+     ],
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+     "src": "",
+     "to": "",
+     "kind": "plain",
+     "label": null,
+-    "path": "M520,842 V774 H282",
++    "path": "M520,650 V582 H282",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    }
+   ],
+   "built": {
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index c1aefc7..a2e5e32 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -15,13 +15,14 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+   "name": "Where does each POS item go?",
+   "status": "finished",
+   "version": "13",
+-  "cameFrom": "Customer setup",
++  "cameFrom": "Workflow ID 23: the customer signs up",
+   "done": "the customer signed up",
+   "objective": "Find the right place for every POS item",
+   "note": "The app sorts every active item in the store's file on its own. People only work on the piles that are set aside.",
+   "later": [
+    "No UPC items: a way to use them",
+-   "Sold by weight: shopper orders about how much, final price when the order is packed"
++   "Sold by weight: shopper orders about how much, final price when the order is packed",
++   "Not decided yet: a store whose POS gives less may pay more for setup."
+   ],
+   "boxes": [
+    {
+@@ -31,12 +32,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "start",
+-    "title": "Start: customer signed up",
++    "title": "Start: the customer signs up",
+     "lines": [
+-     "Gets our list of what we require"
++     "Workflow ID 23"
+     ],
+     "pending": false,
+-    "help": "This is where it starts. A new store just signed up with us. We give them a list of what we need from their register, like the barcode number, the name and the price. Example: a wine store signs up, and we hand them the list before they send anything."
++    "help": "You invite the store, it fills in its sign-up, and you approve it. That is all of Workflow ID 23. Example: Main Street Wines is approved on Monday."
+    },
+    {
+     "id": "1.2",
+@@ -44,13 +45,13 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "y": 266,
+     "w": 240,
+     "h": 56,
+-    "kind": "act",
+-    "title": "Customer uploads POS file",
++    "kind": "step",
++    "title": "We connect to their POS",
+     "lines": [
+-     "Their job to match our list"
++     "And download all their products"
+     ],
+     "pending": false,
+-    "help": "The store sends us a file of everything in their register. It is their job to make it match our list, not ours. Example: the store saves its items as a spreadsheet and uploads it."
++    "help": "We connect to the store's register system ourselves and download every product in it. The POS is the only way in: no spreadsheets, no pictures from the store. It has to work, because orders go to the store through it too. Example: Main Street Wines uses FirstChoice; we connect and pull all 4,200 items."
+    },
+    {
+     "id": "1.3",
+@@ -59,12 +60,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+-    "title": "Has all the must-haves?",
++    "title": "Has all 7 must-haves?",
+     "lines": [
+-     "Right columns, UPC sent as text"
++     "Checked item by item"
+     ],
+     "pending": false,
+-    "help": "We check the file itself: does it have every column on our list, and are the UPCs sent as text so the zeros in front stay? We don't check each item here. That comes next. Example: the file has UPC, price, taxable and the rest: yes. There is no price column at all: no."
++    "help": "We check every item on its own. An item goes on only when it has all 7 must-haves.\n\nMust-haves:\n1. Item number\n2. UPC\n3. Name and description\n4. Size\n5. Sell price\n6. Taxable (yes or no)\n7. Active (yes or no)\n\nOptional, the more the better:\n1. Quantity on hand\n2. Cost (only to warn the store when it sells below cost, or below a margin it picks)\n3. Department or category\n4. Brand\n5. Case pack\n\nWe agree these with each POS company.\n\nExample: 5,000 items come in. 4,800 have all 7: they go on to 1.4. 200 are missing something: they go to 1.3A."
+    },
+    {
+     "id": "1.3A",
+@@ -73,12 +74,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+-    "title": "Whole file back",
++    "title": "Set aside: missing must-haves",
+     "lines": [
+      "Next: Workflow ID 8"
+     ],
+     "pending": false,
+-    "help": "The file is missing something we need, so we can't take any of it. The whole file goes back to the store, and Workflow ID 8 tells them exactly what is missing and to call customer service if they need help. Example: \"Your file has no Taxable column. We can't accept it without one. Please add it and upload again.\""
++    "help": "Only the items missing a must-have are set aside. The rest go on.\n\nIf every item is missing something, every item comes here. There is no separate \"whole file back\" case.\n\nWe tell the store:\n1. How many items made it past 1.3\n2. How many are set aside, and what each is missing (Workflow ID 8)\n\nFilling it in is the store's job. Nothing gets past 1.3 until it has all 7.\n\nExample: 4,800 of 5,000 items made it. 200 have no size and wait here."
+    },
+    {
+     "id": "1.4",
+@@ -101,12 +102,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+-    "title": "Inactive: not kept",
++    "title": "Set aside: inactive",
+     "lines": [
+      "Next: Workflow ID 9"
+     ],
+     "pending": false,
+-    "help": "The store says it doesn't sell these anymore, so we don't keep them. Workflow ID 9 sends the store a list of them, so they know we left them out on purpose. Example: \"These 40 items are marked inactive, so we did not add them.\""
++    "help": "The store marks these items inactive. We don't throw them away: they are set aside.\n\nThe store sees them on its dashboard, with the other set-aside items, so it knows:\n1. What we are working with\n2. What is set aside, and why\n\nIf the store reactivates one, it goes back to 1.5. It already passed the must-haves (1.3), so that is not checked again.\n\nExample: 40 items are inactive. The store reactivates 3 of them; those 3 go on at 1.5."
+    },
+    {
+     "id": "1.5",
+@@ -129,12 +130,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+-    "title": "No UPC: not kept",
++    "title": "Set aside: no UPC",
+     "lines": [
+      "Next: Workflow ID 10"
+     ],
+     "pending": false,
+-    "help": "This item has no real barcode number, so we can't do anything with it right now and don't keep it. Workflow ID 10 sends the store a list of them. Maybe later we will find a way to use these. Example: \"These 12 items have no UPC, so we did not add them.\""
++    "help": "The barcode is blank or has letters, so we can't look the item up. It is set aside, not thrown away.\n\nThe store sees it on its dashboard with the other set-aside items.\n\nWhen the store adds a real UPC, the item goes back to 1.5 and is checked again from there.\n\nExample: 12 items have no UPC. The store adds the UPC to 2 of them; those 2 go back to 1.5."
+    },
+    {
+     "id": "1.6",
+@@ -373,8 +374,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,390 H418",
+     "labelAt": [
+-     350.0,
+-     380.0
++     350,
++     380
+     ],
+     "anchor": "middle"
+    },
+@@ -385,7 +386,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,418 V456",
+     "labelAt": [
+-     174.0,
++     174,
+      440
+     ],
+     "anchor": "start"
+@@ -397,8 +398,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,486 H418",
+     "labelAt": [
+-     350.0,
+-     476.0
++     350,
++     476
+     ],
+     "anchor": "middle"
+    },
+@@ -409,7 +410,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,514 V552",
+     "labelAt": [
+-     174.0,
++     174,
+      536
+     ],
+     "anchor": "start"
+@@ -421,8 +422,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,582 H418",
+     "labelAt": [
+-     350.0,
+-     572.0
++     350,
++     572
+     ],
+     "anchor": "middle"
+    },
+@@ -433,7 +434,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,610 V648",
+     "labelAt": [
+-     174.0,
++     174,
+      632
+     ],
+     "anchor": "start"
+@@ -445,8 +446,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,678 H418",
+     "labelAt": [
+-     350.0,
+-     668.0
++     350,
++     668
+     ],
+     "anchor": "middle"
+    },
+@@ -457,7 +458,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,706 V744",
+     "labelAt": [
+-     174.0,
++     174,
+      728
+     ],
+     "anchor": "start"
+@@ -469,8 +470,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,774 H418",
+     "labelAt": [
+-     350.0,
+-     764.0
++     350,
++     764
+     ],
+     "anchor": "middle"
+    },
+@@ -481,7 +482,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,802 V840",
+     "labelAt": [
+-     174.0,
++     174,
+      824
+     ],
+     "anchor": "start"
+@@ -493,8 +494,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,870 H418",
+     "labelAt": [
+-     350.0,
+-     860.0
++     350,
++     860
+     ],
+     "anchor": "middle"
+    },
+@@ -505,7 +506,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,898 V936",
+     "labelAt": [
+-     174.0,
++     174,
+      920
+     ],
+     "anchor": "start"
+@@ -517,8 +518,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,966 H418",
+     "labelAt": [
+-     350.0,
+-     956.0
++     350,
++     956
+     ],
+     "anchor": "middle"
+    },
+@@ -529,7 +530,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,994 V1032",
+     "labelAt": [
+-     174.0,
++     174,
+      1016
+     ],
+     "anchor": "start"
+@@ -550,8 +551,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,1158 H418",
+     "labelAt": [
+-     350.0,
+-     1148.0
++     350,
++     1148
+     ],
+     "anchor": "middle"
+    },
+@@ -562,7 +563,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,1186 V1224",
+     "labelAt": [
+-     174.0,
++     174,
+      1208
+     ],
+     "anchor": "start"
+@@ -574,8 +575,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,1254 H418",
+     "labelAt": [
+-     350.0,
+-     1244.0
++     350,
++     1244
+     ],
+     "anchor": "middle"
+    },
+@@ -586,7 +587,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,1282 V1350 H418",
+     "labelAt": [
+-     174.0,
++     174,
+      1304
+     ],
+     "anchor": "start"
+@@ -599,6 +600,42 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "path": "M535,1378 V1416",
+     "labelAt": null,
+     "anchor": "start"
++   },
++   {
++    "src": "1.3A",
++    "to": "1.3",
++    "kind": "plain",
++    "label": "Fixed: back to 1.3",
++    "path": "M600,362 V340 H250 V360",
++    "labelAt": [
++     425,
++     334
++    ],
++    "anchor": "middle"
++   },
++   {
++    "src": "1.4A",
++    "to": "1.5",
++    "kind": "plain",
++    "label": "Reactivated: back to 1.5",
++    "path": "M650,486 H662 V532 H250 V552",
++    "labelAt": [
++     465,
++     527
++    ],
++    "anchor": "middle"
++   },
++   {
++    "src": "1.5A",
++    "to": "1.5",
++    "kind": "plain",
++    "label": "UPC added: back to 1.5",
++    "path": "M650,600 H672 V634 H250 V612",
++    "labelAt": [
++     475,
++     629
++    ],
++    "anchor": "middle"
+    }
+   ],
+   "built": {
+@@ -718,7 +755,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,226 V264",
+     "labelAt": [
+-     174.0,
++     174,
+      248
+     ],
+     "anchor": "start"
+@@ -730,7 +767,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,322 V360",
+     "labelAt": [
+-     174.0,
++     174,
+      344
+     ],
+     "anchor": "start"
+@@ -742,8 +779,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M280,390 H418",
+     "labelAt": [
+-     350.0,
+-     380.0
++     350,
++     380
+     ],
+     "anchor": "middle"
+    },
+@@ -754,7 +791,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M160,418 V486 H418",
+     "labelAt": [
+-     174.0,
++     174,
+      440
+     ],
+     "anchor": "start"
+@@ -842,7 +879,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,226 V264",
+     "labelAt": [
+-     174.0,
++     174,
+      248
+     ],
+     "anchor": "start"
+@@ -854,7 +891,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,322 V360",
+     "labelAt": [
+-     174.0,
++     174,
+      344
+     ],
+     "anchor": "start"
+@@ -974,7 +1011,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,226 V264",
+     "labelAt": [
+-     174.0,
++     174,
+      248
+     ],
+     "anchor": "start"
+@@ -986,7 +1023,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,322 V360",
+     "labelAt": [
+-     174.0,
++     174,
+      344
+     ],
+     "anchor": "start"
+@@ -998,7 +1035,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,418 V456",
+     "labelAt": [
+-     174.0,
++     174,
+      440
+     ],
+     "anchor": "start"
+@@ -1010,8 +1047,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,486 H418",
+     "labelAt": [
+-     350.0,
+-     476.0
++     350,
++     476
+     ],
+     "anchor": "middle"
+    },
+@@ -1022,7 +1059,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,514 V552",
+     "labelAt": [
+-     174.0,
++     174,
+      536
+     ],
+     "anchor": "start"
+@@ -1144,7 +1181,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,226 V264",
+     "labelAt": [
+-     174.0,
++     174,
+      248
+     ],
+     "anchor": "start"
+@@ -1156,8 +1193,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "No",
+     "path": "M280,294 H418",
+     "labelAt": [
+-     350.0,
+-     284.0
++     350,
++     284
+     ],
+     "anchor": "middle"
+    },
+@@ -1168,7 +1205,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M160,322 V360",
+     "labelAt": [
+-     174.0,
++     174,
+      344
+     ],
+     "anchor": "start"
+@@ -1192,7 +1229,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,418 V456",
+     "labelAt": [
+-     174.0,
++     174,
+      440
+     ],
+     "anchor": "start"
+@@ -1204,7 +1241,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": null,
+     "path": "M160,514 V552",
+     "labelAt": [
+-     174.0,
++     174,
+      536
+     ],
+     "anchor": "start"
+@@ -1709,7 +1746,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "label": "Yes",
+     "path": "M630,870 H300 V774",
+     "labelAt": [
+-     465.0,
++     465,
+      862
+     ],
+     "anchor": "middle"
+@@ -1949,147 +1986,162 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+  },
+  {
+   "id": 8,
+-  "name": "Whole file back to the customer",
++  "name": "Items missing must-haves",
+   "status": "draft",
+-  "version": "1",
++  "version": "2",
+   "cameFrom": "Workflow ID 1, box 1.3A",
+-  "done": "The file is missing a must-have",
+-  "objective": "A clear list of what to fix",
+-  "note": "Nothing in the file is used. No items are sorted or sent to any section.",
++  "done": "An item is missing a must-have",
++  "objective": "Every item has all 7 must-haves",
++  "note": "Only the items missing something wait here. The rest of the store's items go on.",
+   "later": [
+-   "Outline only. Revisit and add details when the customer setup is built (Cheski, Dec 6)."
++   "Draw the screen the store sees (its dashboard, Set aside tab)."
+   ],
+   "boxes": [
+    {
+     "id": "8.1",
+-    "x": 40,
+-    "y": 170,
++    "x": 220,
++    "y": 20,
+     "w": 240,
+     "h": 56,
+     "kind": "start",
+-    "title": "Start: file can't be used",
++    "title": "Start: items set aside at 1.3A",
+     "lines": [
+-     "From 1.3A in Workflow ID 1"
++     "Missing one or more must-haves"
+     ],
+     "pending": false,
+-    "help": "Workflow ID 1 found the file is missing something we need, so none of it can be used. Example: the file has no UPC column."
++    "help": "Items from Workflow ID 1, box 1.3A. Each one is missing at least one of the 7 must-haves.\n\nExample: 200 items from Main Street Wines."
+    },
+    {
+     "id": "8.2",
+-    "x": 40,
+-    "y": 266,
++    "x": 220,
++    "y": 116,
+     "w": 240,
+     "h": 56,
+     "kind": "step",
+-    "title": "List what is missing",
++    "title": "One box per missing must-have",
+     "lines": [
+-     "Each missing must-have"
++     "How many passed, how many wait"
+     ],
+     "pending": false,
+-    "help": "The app lists every must-have the file is missing, in plain words. Example: No UPC column. UPCs not sent as text, so the zeros in front were lost."
++    "help": "At the top, the store sees:\n1. How many items made it past 1.3\n2. How many are set aside\n\nThen one box for each must-have that is missing somewhere, with a count. Only boxes that have items show.\n\nExample:\n4,800 made it, 200 wait.\n1. No size: 120 items\n2. No price: 50 items\n3. No UPC: 30 items"
+    },
+    {
+     "id": "8.3",
+-    "x": 40,
+-    "y": 362,
++    "x": 220,
++    "y": 212,
+     "w": 240,
+     "h": 56,
+-    "kind": "step",
+-    "title": "Tell the customer",
++    "kind": "act",
++    "title": "The store opens a box",
+     "lines": [
+-     "Message and their dashboard"
++     "Sees only those items"
+     ],
+     "pending": false,
+-    "help": "The customer gets a message and sees it on their dashboard: what is missing and how to fix it. Example: Your file can't be used yet: please add the UPC column and send UPCs as text."
++    "help": "Opening a box lists only the items missing that must-have.\n\nExample: the store opens \"No size\" and sees the 120 items without a size."
+    },
+    {
+     "id": "8.4",
+-    "x": 40,
+-    "y": 458,
++    "x": 220,
++    "y": 308,
+     "w": 240,
+     "h": 56,
+     "kind": "act",
+-    "title": "Customer fixes the file",
++    "title": "The store fills in what is missing",
+     "lines": [
+-     "Call customer service if stuck"
++     "Their job, not ours"
+     ],
+-    "pending": false,
+-    "help": "The customer fixes the file from their POS. If they get stuck they call customer service. Example: the store exports the file again with the UPC column."
++    "pending": true,
++    "help": "Giving us the must-haves is the store's job.\n\nNot decided yet: does the store fix it in its own POS (we pull again), or type it in here?\n\nExample: the store adds 750ml to each wine."
+    },
+    {
+     "id": "8.5",
+-    "x": 40,
+-    "y": 554,
++    "x": 220,
++    "y": 404,
+     "w": 240,
+     "h": 56,
+-    "kind": "act",
+-    "title": "Customer uploads again",
++    "kind": "question",
++    "title": "Has all 7 now?",
+     "lines": [
+-     "The new file starts over"
++     "Back to 1.3, checked again"
+     ],
+     "pending": false,
+-    "help": "The customer uploads the fixed file. It starts over from the beginning, like a new file. Example: the new file arrives on Dec 8."
++    "help": "A fixed item goes back to Workflow ID 1, box 1.3, and is checked like any other item.\n\nIt then goes on down Workflow ID 1, and can land in another list, like wrong length.\n\nAn item still missing something stays in its box.\n\nExample: an item gets its size but its UPC is 11 digits: it goes on, then lands in wrong length (Workflow ID 2)."
+    },
+    {
+     "id": "8.6",
+-    "x": 40,
+-    "y": 650,
+-    "w": 600,
++    "x": 220,
++    "y": 500,
++    "w": 240,
+     "h": 56,
+     "kind": "objective",
+-    "title": "Objective: the customer knows exactly what to fix",
++    "title": "Objective: all 7 must-haves in",
+     "lines": [
+-     "Next: the new file goes to Workflow ID 1"
++     "Next: Workflow ID 1, box 1.4"
+     ],
+     "pending": false,
+-    "help": "Done. The customer knew exactly what to fix, and the new file goes to Workflow ID 1. Example: the new file passes 1.3 and gets sorted."
++    "help": "Done when no item is left in any box.\n\nExample: all 200 items are fixed and gone on."
+    }
+   ],
+   "arrows": [
+    {
+-    "src": "",
+-    "to": "",
++    "src": "8.1",
++    "to": "8.2",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,226 V264",
++    "path": "M340,76 V114",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+-    "src": "",
+-    "to": "",
++    "src": "8.2",
++    "to": "8.3",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,322 V360",
++    "path": "M340,172 V210",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+-    "src": "",
+-    "to": "",
++    "src": "8.3",
++    "to": "8.4",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,418 V456",
++    "path": "M340,268 V306",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+-    "src": "",
+-    "to": "",
++    "src": "8.4",
++    "to": "8.5",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,514 V552",
++    "path": "M340,364 V402",
+     "labelAt": null,
+-    "anchor": "middle"
++    "anchor": "start"
+    },
+    {
+-    "src": "",
+-    "to": "",
+-    "kind": "plain",
+-    "label": null,
+-    "path": "M160,610 V648",
+-    "labelAt": null,
+-    "anchor": "middle"
++    "src": "8.5",
++    "to": "8.6",
++    "kind": "yes",
++    "label": "Yes",
++    "path": "M340,460 V498",
++    "labelAt": [
++     354,
++     482
++    ],
++    "anchor": "start"
++   },
++   {
++    "src": "8.5",
++    "to": "8.2",
++    "kind": "no",
++    "label": "No",
++    "path": "M460,432 H520 V144 H462",
++    "labelAt": [
++     532,
++     308
++    ],
++    "anchor": "start"
+    }
+   ],
+   "built": {
+@@ -2102,13 +2154,13 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+  },
+  {
+   "id": 9,
+-  "name": "Inactive items list",
++  "name": "Inactive items, set aside",
+   "status": "draft",
+   "version": "1",
+   "cameFrom": "Workflow ID 1, box 1.4A",
+   "done": "The store marked these items inactive",
+-  "objective": "The store knows which items we left out",
+-  "note": "These items are not put on the site. The list is only so the store knows.",
++  "objective": "The store knows which items are set aside as inactive",
++  "note": "Set aside, not thrown away. The store can reactivate any of them.",
+   "later": [
+    "Outline only. Revisit and add details when the customer setup is built (Cheski, Dec 6)."
+   ],
+@@ -2162,9 +2214,9 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "start",
+-    "title": "Stay left out",
++    "title": "Stays set aside",
+     "lines": [
+-     "Kept on the list"
++     "The store can reactivate it any time"
+     ],
+     "pending": false,
+     "help": "Items the customer agrees are not sold stay off the site. Example: 38 items stay on the list."
+@@ -2176,12 +2228,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "act",
+-    "title": "Fix it in their POS",
++    "title": "The store reactivates it",
+     "lines": [
+-     "Then upload again: Workflow ID 1"
++     "Back to Workflow ID 1, box 1.5"
+     ],
+     "pending": false,
+-    "help": "The customer marks those items active in their own POS and sends the file again. Example: the 2 wines come back in the next upload."
++    "help": "The store still sells it, so it reactivates the item.\n\nIt goes back to Workflow ID 1 at box 1.5. The must-haves (1.3) are not checked again.\n\nExample: a wine marked inactive by mistake is reactivated and goes on."
+    },
+    {
+     "id": "9.5",
+@@ -2261,13 +2313,13 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+  },
+  {
+   "id": 10,
+-  "name": "No UPC list",
++  "name": "No UPC, set aside",
+   "status": "draft",
+   "version": "1",
+   "cameFrom": "Workflow ID 1, box 1.5A",
+   "done": "These items have no UPC",
+-  "objective": "The store knows which items have no UPC",
+-  "note": "Items without a UPC are not put on the site until they have one.",
++  "objective": "The store knows which items are set aside with no UPC",
++  "note": "Set aside, not thrown away, until it has a UPC.",
+   "later": [
+    "Outline only. Revisit and add details when the customer setup is built (Cheski, Dec 6)."
+   ],
+@@ -2321,7 +2373,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "start",
+-    "title": "Stays off the site",
++    "title": "Stays set aside",
+     "lines": [
+      "Until it has a UPC"
+     ],
+@@ -2335,12 +2387,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "act",
+-    "title": "Add it in their POS",
++    "title": "The store adds the UPC",
+     "lines": [
+-     "Then upload again: Workflow ID 1"
++     "Back to Workflow ID 1, box 1.5"
+     ],
+     "pending": false,
+-    "help": "The customer adds the UPC in their POS and sends the file again. Example: 12 of the 15 come back with UPCs."
++    "help": "The store finds the barcode on the product and adds it.\n\nThe item goes back to Workflow ID 1 at box 1.5 and is checked from there.\n\nExample: the store scans the bottle and adds 080244009236."
+    },
+    {
+     "id": "10.5",
+@@ -5296,5 +5348,407 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+   "id": 26,
+   "name": "Departments we don't have yet",
+   "status": "not-drawn"
++ },
++ {
++  "id": 75,
++  "name": "Bring in the store's items, side by side",
++  "status": "draft",
++  "version": "1",
++  "width": 920,
++  "cameFrom": "Workflow ID 24: the store is signed up",
++  "done": "every POS item is in and every gap is on a list",
++  "objective": "The store's items are in, ready for Workflow ID 1",
++  "note": "Three lanes side by side: POS (always), spreadsheet and pictures (if the store has them). Then the gap lists.",
++  "later": [],
++  "boxes": [
++   {
++    "id": "75.1",
++    "x": 330,
++    "y": 20,
++    "w": 260,
++    "h": 56,
++    "kind": "start",
++    "title": "Start: connect to the store's POS",
++    "lines": [
++     "Every store has one"
++    ],
++    "pending": false,
++    "help": "We plug into the store's register system. Every store has one, so this always happens first. Example: Main Street Wines uses FirstChoice, so we connect to FirstChoice."
++   },
++   {
++    "id": "75.2",
++    "x": 330,
++    "y": 110,
++    "w": 260,
++    "h": 60,
++    "kind": "question",
++    "title": "Will the store give us more?",
++    "lines": [
++     "Its own spreadsheet or pictures"
++    ],
++    "pending": false,
++    "help": "We ask the store if it also has its own spreadsheet of items, or its own product pictures. Example: Main Street Wines has a spreadsheet and pictures of 300 bottles."
++   },
++   {
++    "id": "75.2A",
++    "x": 40,
++    "y": 110,
++    "w": 240,
++    "h": 56,
++    "kind": "act",
++    "title": "No: only the POS lane",
++    "lines": [
++     "We search for the rest"
++    ],
++    "pending": false,
++    "help": "The store gives us nothing extra. We take the items from the POS and find the rest ourselves. Example: a small store with no spreadsheet."
++   },
++   {
++    "id": "75.3",
++    "x": 40,
++    "y": 230,
++    "w": 260,
++    "h": 56,
++    "kind": "step",
++    "title": "Pull all items from the POS",
++    "lines": [
++     "Always"
++    ],
++    "pending": false,
++    "help": "We bring every item in from the POS: barcode, name, price and so on. Every extra field is kept too. Example: 2,400 items come in."
++   },
++   {
++    "id": "75.4",
++    "x": 330,
++    "y": 230,
++    "w": 260,
++    "h": 56,
++    "kind": "step",
++    "title": "Take in the spreadsheet",
++    "lines": [
++     "Only if the store has one"
++    ],
++    "pending": false,
++    "help": "The store uploads its spreadsheet and matches its columns. Columns we don't use are still kept. Example: their sheet also has Region and Grape."
++   },
++   {
++    "id": "75.5",
++    "x": 330,
++    "y": 320,
++    "w": 260,
++    "h": 56,
++    "kind": "step",
++    "title": "Match each row to a POS item",
++    "lines": [
++     "By UPC or item number"
++    ],
++    "pending": false,
++    "help": "Each spreadsheet row is joined to its item from the POS. Example: row 12, UPC 080244009236, joins Buffalo Trace 750 ml."
++   },
++   {
++    "id": "75.6",
++    "x": 620,
++    "y": 230,
++    "w": 260,
++    "h": 56,
++    "kind": "step",
++    "title": "Ask how picture files are named",
++    "lines": [
++     "By UPC, item number or other"
++    ],
++    "pending": false,
++    "help": "Before they upload, we ask how their files are named, so we can match them. Example: \"Our files are named by UPC.\""
++   },
++   {
++    "id": "75.7",
++    "x": 620,
++    "y": 320,
++    "w": 260,
++    "h": 56,
++    "kind": "step",
++    "title": "Upload and match each picture",
++    "lines": [
++     "Workflow ID 69"
++    ],
++    "pending": false,
++    "help": "They upload, and each picture is matched to its item. Example: 080244009236.jpg goes with Buffalo Trace 750 ml."
++   },
++   {
++    "id": "75.8",
++    "x": 40,
++    "y": 440,
++    "w": 200,
++    "h": 56,
++    "kind": "act",
++    "title": "In the POS, not on the sheet",
++    "lines": [
++     "We search: Workflow IDs 18 to 20"
++    ],
++    "pending": false,
++    "help": "These items are in the POS but missing from the spreadsheet, so we look for their details ourselves. Example: 140 items."
++   },
++   {
++    "id": "75.9",
++    "x": 260,
++    "y": 440,
++    "w": 200,
++    "h": 56,
++    "kind": "act",
++    "title": "On the sheet, not in the POS",
++    "lines": [
++     "Can't go on; the store is told"
++    ],
++    "pending": false,
++    "help": "These rows have no POS item to attach to, so they stop here, and so do their pictures. The store gets the list. Example: 25 rows for items they no longer carry."
++   },
++   {
++    "id": "75.10",
++    "x": 480,
++    "y": 440,
++    "w": 200,
++    "h": 56,
++    "kind": "act",
++    "title": "Item with no picture",
++    "lines": [
++     "We find one: Workflow ID 42"
++    ],
++    "pending": false,
++    "help": "These items have no picture from the store, so we find one. Example: 900 items."
++   },
++   {
++    "id": "75.11",
++    "x": 700,
++    "y": 440,
++    "w": 200,
++    "h": 56,
++    "kind": "act",
++    "title": "Picture with no item",
++    "lines": [
++     "The store says which item"
++    ],
++    "pending": false,
++    "help": "These pictures matched nothing. The store tells us which item each belongs to. Example: 12 pictures named by a code we don't know."
++   },
++   {
++    "id": "75.12",
++    "x": 330,
++    "y": 570,
++    "w": 260,
++    "h": 56,
++    "kind": "objective",
++    "title": "Objective: the store's items are in",
++    "lines": [
++     "Next: Workflow ID 1, where each goes"
++    ],
++    "pending": false,
++    "help": "Done. Every POS item is in, with the store's extra information and pictures attached where they matched, and every gap is on a list. Next, each item goes to master, store only, set aside, or not taken (Workflow ID 1)."
++   }
++  ],
++  "arrows": [
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,76 V110",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "no",
++    "label": "No",
++    "path": "M330,140 H280",
++    "labelAt": [
++     296,
++     134
++    ],
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M160,166 V230",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "yes",
++    "label": "Yes",
++    "path": "M460,170 V200 H200 V230",
++    "labelAt": [
++     468,
++     190
++    ],
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,200 V230",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,200 H750 V230",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,286 V320",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M750,286 V320",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M170,286 V410",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,376 V410",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M750,376 V410",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M140,410 H800",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M140,410 V440",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M360,410 V440",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M580,410 V440",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M800,410 V440",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M140,496 V535",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M360,496 V535",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M580,496 V535",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M800,496 V535",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M140,535 H800",
++    "labelAt": null,
++    "anchor": "start"
++   },
++   {
++    "src": "",
++    "to": "",
++    "kind": "plain",
++    "label": null,
++    "path": "M460,535 V570",
++    "labelAt": null,
++    "anchor": "start"
++   }
++  ]
+  }
+ ]
+-- 
+2.43.0
+

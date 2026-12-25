@@ -1,0 +1,578 @@
+From ccdf362c23028578d9381c53534baaf815f57743 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 03:04:47 +0000
+Subject: [PATCH 2/9] Workflow 1: duplicates in one read are kept and set aside
+ (1.2.1), Cheski Dec 9
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ lib/workflows/posAnalysis.ts | 195 +++++++++++++++++++++++------------
+ 1 file changed, 129 insertions(+), 66 deletions(-)
+
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index a2e5e32..09808bd 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -56,7 +56,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.3",
+     "x": 40,
+-    "y": 362,
++    "y": 458,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -70,7 +70,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.3A",
+     "x": 420,
+-    "y": 362,
++    "y": 458,
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+@@ -84,7 +84,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.4",
+     "x": 40,
+-    "y": 458,
++    "y": 554,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -98,7 +98,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.4A",
+     "x": 420,
+-    "y": 458,
++    "y": 554,
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+@@ -112,7 +112,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.5",
+     "x": 40,
+-    "y": 554,
++    "y": 650,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -126,7 +126,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.5A",
+     "x": 420,
+-    "y": 554,
++    "y": 650,
+     "w": 230,
+     "h": 56,
+     "kind": "act",
+@@ -140,7 +140,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.6",
+     "x": 40,
+-    "y": 650,
++    "y": 746,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -154,7 +154,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.6A",
+     "x": 420,
+-    "y": 650,
++    "y": 746,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -168,7 +168,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.7",
+     "x": 40,
+-    "y": 746,
++    "y": 842,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -182,7 +182,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.7A",
+     "x": 420,
+-    "y": 746,
++    "y": 842,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -196,7 +196,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.8",
+     "x": 40,
+-    "y": 842,
++    "y": 938,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -210,7 +210,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.8A",
+     "x": 420,
+-    "y": 842,
++    "y": 938,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -224,7 +224,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.9",
+     "x": 40,
+-    "y": 938,
++    "y": 1034,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -238,7 +238,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.9A",
+     "x": 420,
+-    "y": 938,
++    "y": 1034,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -252,7 +252,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.10",
+     "x": 40,
+-    "y": 1034,
++    "y": 1130,
+     "w": 240,
+     "h": 56,
+     "kind": "status",
+@@ -266,7 +266,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.11",
+     "x": 40,
+-    "y": 1130,
++    "y": 1226,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -280,7 +280,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.11A",
+     "x": 420,
+-    "y": 1130,
++    "y": 1226,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -294,7 +294,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.12",
+     "x": 40,
+-    "y": 1226,
++    "y": 1322,
+     "w": 240,
+     "h": 56,
+     "kind": "question",
+@@ -308,7 +308,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.12A",
+     "x": 420,
+-    "y": 1226,
++    "y": 1322,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -322,7 +322,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.13",
+     "x": 420,
+-    "y": 1322,
++    "y": 1418,
+     "w": 230,
+     "h": 56,
+     "kind": "step",
+@@ -336,7 +336,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    {
+     "id": "1.14",
+     "x": 40,
+-    "y": 1418,
++    "y": 1514,
+     "w": 610,
+     "h": 64,
+     "kind": "objective",
+@@ -346,6 +346,33 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     ],
+     "pending": false,
+     "help": "Sorting is done. Every active item is in its pile, and you see how many are in each. Example: out of 4,000 items: 3,100 found in master, 400 in orphan, 300 store items, 150 not found, 20 with the wrong length, 10 where the check digit fails, 10 PLUs, and 10 with no UPC and 40 inactive items, each listed for the store."
++   },
++   {
++    "id": "1.2.1",
++    "x": 40,
++    "y": 362,
++    "w": 240,
++    "h": 56,
++    "kind": "question",
++    "title": "Same item twice?",
++    "lines": [
++     "Item number or UPC"
++    ],
++    "pending": false,
++    "help": "In one read, does the same item show up more than once?\n\nWe look for:\n1. The same item number twice\n2. Two item numbers with the same UPC\n\nIf yes, we keep both and set both aside. The rest of the read goes on.\n\nExample: item 4410 shows up twice, once at $14.99 and once at $13.99. Both are set aside."
++   },
++   {
++    "id": "1.2.1A",
++    "x": 420,
++    "y": 362,
++    "w": 230,
++    "h": 56,
++    "kind": "act",
++    "title": "Set aside: duplicates",
++    "lines": [
++     "The store picks the right one"
++    ],
++    "help": "Both copies are kept and set aside. We don't guess which one is right.\n\nThe store fixes it in its own POS, so each item number and each UPC is used once.\n\nOn the next read, the item comes in again and is checked from 1.2.1.\n\nExample: the store had Bartenura Moscato as a single and as a case with the same UPC. It gives the case its own UPC."
+    }
+   ],
+   "arrows": [
+@@ -360,7 +387,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    },
+    {
+     "src": "1.2",
+-    "to": "1.3",
++    "to": "1.2.1",
+     "kind": "plain",
+     "label": null,
+     "path": "M160,322 V360",
+@@ -372,10 +399,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.3A",
+     "kind": "no",
+     "label": "No",
+-    "path": "M280,390 H418",
++    "path": "M280,486 H418",
+     "labelAt": [
+      350,
+-     380
++     476
+     ],
+     "anchor": "middle"
+    },
+@@ -384,10 +411,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.4",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M160,418 V456",
++    "path": "M160,514 V552",
+     "labelAt": [
+      174,
+-     440
++     536
+     ],
+     "anchor": "start"
+    },
+@@ -396,10 +423,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.4A",
+     "kind": "no",
+     "label": "No",
+-    "path": "M280,486 H418",
++    "path": "M280,582 H418",
+     "labelAt": [
+      350,
+-     476
++     572
+     ],
+     "anchor": "middle"
+    },
+@@ -408,10 +435,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.5",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M160,514 V552",
++    "path": "M160,610 V648",
+     "labelAt": [
+      174,
+-     536
++     632
+     ],
+     "anchor": "start"
+    },
+@@ -420,10 +447,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.5A",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M280,582 H418",
++    "path": "M280,678 H418",
+     "labelAt": [
+      350,
+-     572
++     668
+     ],
+     "anchor": "middle"
+    },
+@@ -432,10 +459,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.6",
+     "kind": "no",
+     "label": "No",
+-    "path": "M160,610 V648",
++    "path": "M160,706 V744",
+     "labelAt": [
+      174,
+-     632
++     728
+     ],
+     "anchor": "start"
+    },
+@@ -444,10 +471,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.6A",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M280,678 H418",
++    "path": "M280,774 H418",
+     "labelAt": [
+      350,
+-     668
++     764
+     ],
+     "anchor": "middle"
+    },
+@@ -456,10 +483,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.7",
+     "kind": "no",
+     "label": "No",
+-    "path": "M160,706 V744",
++    "path": "M160,802 V840",
+     "labelAt": [
+      174,
+-     728
++     824
+     ],
+     "anchor": "start"
+    },
+@@ -468,10 +495,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.7A",
+     "kind": "no",
+     "label": "No",
+-    "path": "M280,774 H418",
++    "path": "M280,870 H418",
+     "labelAt": [
+      350,
+-     764
++     860
+     ],
+     "anchor": "middle"
+    },
+@@ -480,10 +507,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.8",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M160,802 V840",
++    "path": "M160,898 V936",
+     "labelAt": [
+      174,
+-     824
++     920
+     ],
+     "anchor": "start"
+    },
+@@ -492,10 +519,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.8A",
+     "kind": "no",
+     "label": "No",
+-    "path": "M280,870 H418",
++    "path": "M280,966 H418",
+     "labelAt": [
+      350,
+-     860
++     956
+     ],
+     "anchor": "middle"
+    },
+@@ -504,10 +531,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.9",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M160,898 V936",
++    "path": "M160,994 V1032",
+     "labelAt": [
+      174,
+-     920
++     1016
+     ],
+     "anchor": "start"
+    },
+@@ -516,10 +543,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.9A",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M280,966 H418",
++    "path": "M280,1062 H418",
+     "labelAt": [
+      350,
+-     956
++     1052
+     ],
+     "anchor": "middle"
+    },
+@@ -528,10 +555,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.10",
+     "kind": "no",
+     "label": "No",
+-    "path": "M160,994 V1032",
++    "path": "M160,1090 V1128",
+     "labelAt": [
+      174,
+-     1016
++     1112
+     ],
+     "anchor": "start"
+    },
+@@ -540,7 +567,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.11",
+     "kind": "plain",
+     "label": null,
+-    "path": "M160,1090 V1128",
++    "path": "M160,1186 V1224",
+     "labelAt": null,
+     "anchor": "start"
+    },
+@@ -549,10 +576,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.11A",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M280,1158 H418",
++    "path": "M280,1254 H418",
+     "labelAt": [
+      350,
+-     1148
++     1244
+     ],
+     "anchor": "middle"
+    },
+@@ -561,10 +588,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.12",
+     "kind": "no",
+     "label": "No",
+-    "path": "M160,1186 V1224",
++    "path": "M160,1282 V1320",
+     "labelAt": [
+      174,
+-     1208
++     1304
+     ],
+     "anchor": "start"
+    },
+@@ -573,10 +600,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.12A",
+     "kind": "yes",
+     "label": "Yes",
+-    "path": "M280,1254 H418",
++    "path": "M280,1350 H418",
+     "labelAt": [
+      350,
+-     1244
++     1340
+     ],
+     "anchor": "middle"
+    },
+@@ -585,10 +612,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.13",
+     "kind": "no",
+     "label": "No",
+-    "path": "M160,1282 V1350 H418",
++    "path": "M160,1378 V1446 H418",
+     "labelAt": [
+      174,
+-     1304
++     1400
+     ],
+     "anchor": "start"
+    },
+@@ -597,7 +624,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.14",
+     "kind": "plain",
+     "label": null,
+-    "path": "M535,1378 V1416",
++    "path": "M535,1474 V1512",
+     "labelAt": null,
+     "anchor": "start"
+    },
+@@ -606,10 +633,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.3",
+     "kind": "plain",
+     "label": "Fixed: back to 1.3",
+-    "path": "M600,362 V340 H250 V360",
++    "path": "M600,458 V436 H250 V456",
+     "labelAt": [
+      425,
+-     334
++     430
+     ],
+     "anchor": "middle"
+    },
+@@ -618,10 +645,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.5",
+     "kind": "plain",
+     "label": "Reactivated: back to 1.5",
+-    "path": "M650,486 H662 V532 H250 V552",
++    "path": "M650,582 H662 V628 H250 V648",
+     "labelAt": [
+      465,
+-     527
++     623
+     ],
+     "anchor": "middle"
+    },
+@@ -630,10 +657,46 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "to": "1.5",
+     "kind": "plain",
+     "label": "UPC added: back to 1.5",
+-    "path": "M650,600 H672 V634 H250 V612",
++    "path": "M650,696 H672 V730 H250 V708",
+     "labelAt": [
+      475,
+-     629
++     725
++    ],
++    "anchor": "middle"
++   },
++   {
++    "src": "1.2.1",
++    "to": "1.2.1A",
++    "kind": "yes",
++    "label": "Yes",
++    "path": "M280,390 H418",
++    "labelAt": [
++     350,
++     380
++    ],
++    "anchor": "middle"
++   },
++   {
++    "src": "1.2.1",
++    "to": "1.3",
++    "kind": "no",
++    "label": "No",
++    "path": "M160,418 V454",
++    "labelAt": [
++     174,
++     440
++    ],
++    "anchor": "start"
++   },
++   {
++    "src": "1.2.1A",
++    "to": "1.2.1",
++    "kind": "plain",
++    "label": "Fixed: next read, back to 1.2.1",
++    "path": "M600,362 V340 H250 V360",
++    "labelAt": [
++     425,
++     334
+     ],
+     "anchor": "middle"
+    }
+-- 
+2.43.0
+

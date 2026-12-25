@@ -1,0 +1,67 @@
+From c3c5927462dcc38ae2f293574c90dd65d541b7d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 03:12:14 +0000
+Subject: [PATCH 3/9] Workflow 1: store POS items wait in the store's holding
+ area; into orphan data at 1.10 (Cheski, Dec 9)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ lib/workflows/posAnalysis.ts | 15 ++++++++-------
+ 1 file changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index 09808bd..dabe9ca 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -22,7 +22,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+   "later": [
+    "No UPC items: a way to use them",
+    "Sold by weight: shopper orders about how much, final price when the order is packed",
+-   "Not decided yet: a store whose POS gives less may pay more for setup."
++   "Not decided yet: a store whose POS gives less may pay more for setup.",
++   "Code change for Operations: today a POS read goes straight into orphan data (Nov 13 rule). New rule (Cheski, Dec 9): a store's holding area first, orphan data only at 1.10."
+   ],
+   "boxes": [
+    {
+@@ -48,10 +49,10 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "kind": "step",
+     "title": "We connect to their POS",
+     "lines": [
+-     "And download all their products"
++     "Into the store's holding area"
+     ],
+     "pending": false,
+-    "help": "We connect to the store's register system ourselves and download every product in it. The POS is the only way in: no spreadsheets, no pictures from the store. It has to work, because orders go to the store through it too. Example: Main Street Wines uses FirstChoice; we connect and pull all 4,200 items."
++    "help": "We connect to the store's register system ourselves and download every product in it.\n\nEverything lands in that store's own holding area, not in orphan data. It waits there until it passes our checks (1.2.1 to 1.9).\n\nThe POS is the only way in: no spreadsheets, no pictures from the store. It has to work, because orders go to the store through it too.\n\nExample: Main Street Wines uses FirstChoice. We pull all 4,200 items into its holding area."
+    },
+    {
+     "id": "1.3",
+@@ -256,12 +257,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "status",
+-    "title": "Status",
++    "title": "Ready: into orphan data",
+     "lines": [
+-     "Good UPCs, ready to look up"
++     "Moved out of the holding area"
+     ],
+     "pending": false,
+-    "help": "This box doesn't ask anything. It just tells you where we are. Every item that got here has a real, checked barcode number that isn't the store's own code. Next we look for each one: first in master, then in orphan data. Example: out of 4,000 items, 3,800 made it here."
++    "help": "Every item that got here passed all our checks:\n1. Not a duplicate\n2. All 7 must-haves\n3. Active\n4. A real, checked barcode that is not the store's own code\n\nNow it moves from the store's holding area into orphan data. Set-aside items stay in the holding area until they are fixed.\n\nNext we look for each one: first in master, then in orphan data.\n\nExample: 3,800 of 4,200 items made it here and move into orphan data. The other 400 wait in the holding area."
+    },
+    {
+     "id": "1.11",
+@@ -303,7 +304,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+      "Site reads, other stores"
+     ],
+     "pending": false,
+-    "help": "Orphan data is products we read from websites or other stores but haven't checked yet. Example: last week we read Tanqueray 1 L from a wine website. It is waiting in orphan, so yes."
++    "help": "Orphan data is products we read from websites, or from other stores once they passed these checks, but have not finished yet.\n\nA store's raw POS items are never searched here: they wait in their own holding area until 1.10.\n\nExample: last week we read Tanqueray 1 L from a wine website. It is waiting in orphan data, so yes."
+    },
+    {
+     "id": "1.12A",
+-- 
+2.43.0
+
