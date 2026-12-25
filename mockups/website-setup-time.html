@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock-up: website setup time and "we do everything" (v2)</title>
+<style>
+body{margin:0}
+.doc{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:#fff;color:#0b1f3f;padding:18px 16px 8px;max-width:1100px;margin:0 auto}
+.doc h1{font-size:20px;margin:0 0 2px}.doc .sub{color:#4b6584;font-size:13px;margin:0 0 4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#fff;background:#0b2a55;border-radius:6px;padding:3px 8px;margin:22px 0 8px}
+
+/* ---- the website's own styles (SiteShell SITE_CSS) ---- */
+.ab{color:#0b1f3f;font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:radial-gradient(1200px 500px at 85% 0%,#d8ebff,transparent 60%),radial-gradient(900px 500px at 0% 100%,#d6e9ff,transparent 60%),linear-gradient(#f2f8ff,#eaf4ff);border-radius:14px;overflow:hidden}
+.ab *{box-sizing:border-box}
+.ab main{max-width:1200px;margin:0 auto;padding:10px 24px 26px}
+.ab-eyebrow{font-size:13px;font-weight:700;letter-spacing:2px;color:#1167e8;text-transform:uppercase;text-align:center}
+.ab h2{font-family:Georgia,serif;text-align:center;font-size:32px;margin:30px 0 8px}
+.ab-sub{text-align:center;color:#4b6584;margin:0 auto 26px;font-size:16px;max-width:62ch;line-height:1.55}
+.ab-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.cta{text-align:center;margin-top:22px}.cta a{display:inline-block;border-radius:10px;padding:12px 26px;font-weight:700;text-decoration:none;font-size:15px;background:#1167e8;color:#fff;box-shadow:0 6px 16px rgba(17,103,232,.3)}
+.ab-card{background:#fff;border:1px solid #d6e6f7;border-radius:16px;padding:22px 20px;box-shadow:0 6px 18px rgba(11,42,85,.06)}
+.ab-ic{width:46px;height:46px;border-radius:12px;background:#e6f1ff;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ab-ic svg{width:26px;height:26px;fill:none;stroke:#1b79c4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ab-card h3{margin:0 0 8px;font-size:18px;color:#0b2a55}.ab-card p{margin:0;color:#4b6584;line-height:1.55;font-size:15px}
+.band{margin:26px 0 0;background:linear-gradient(120deg,#0b2a55,#11407f);color:#fff;border-radius:18px;padding:26px 24px;text-align:center;display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap}
+.band b{font-family:Georgia,serif;font-size:30px;font-weight:700}
+.band span{color:#cfe3f7;font-size:16px;line-height:1.5;max-width:44ch;text-align:left}
+.band .ab-btn{display:inline-block;border-radius:10px;padding:12px 22px;font-weight:700;text-decoration:none;font-size:15px;background:#1167e8;color:#fff;box-shadow:0 6px 16px rgba(17,103,232,.3)}
+@media(max-width:800px){.ab-cards{grid-template-columns:1fr 1fr}.band span{text-align:center}}
+@media(max-width:520px){.ab-cards{grid-template-columns:1fr}.ab h2{font-size:26px}}
+
+
+.pg{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#fff;background:#0b2a55;border-radius:6px;padding:4px 9px;display:inline-block;margin:26px 0 8px}
+.ab-cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pt-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pt-steps li{background:#fff;border:1px solid #d6e6f7;border-radius:16px;padding:22px 20px;box-shadow:0 6px 18px rgba(11,42,85,.06)}
+.pt-steps b{display:flex;width:40px;height:40px;border-radius:50%;background:#1167e8;color:#fff;font-size:19px;align-items:center;justify-content:center;margin-bottom:12px}
+.pt-steps h3{margin:0 0 6px;font-size:18px;color:#0b2a55}.pt-steps p{margin:0;color:#4b6584;line-height:1.55;font-size:15px}
+.onb{background:#0a1628;color:#fff;border-radius:14px;padding:40px 32px}
+.onb .eb{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#93c5fd;font-weight:700}
+.onb h1{font-size:40px;margin:10px 0 0;font-weight:800;letter-spacing:-.5px}
+.onb p{color:rgba(255,255,255,.75);font-size:18px;line-height:1.6;max-width:58ch;margin:18px 0 0}
+@media(max-width:900px){.pt-steps,.ab-cards3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pt-steps,.ab-cards3{grid-template-columns:1fr}.onb h1{font-size:30px}}
+</style></head><body>
+<div class="doc"><h1>Website mock-up: finished pages (v5)</h1><p class="sub">One block, on the Stores &amp; Brands page only. The About page and "Four simple steps" no longer repeat it. Draft for Cheski; nothing is live.</p>
+<div class="pg">Stores &amp; Brands page · the only setup block on the site</div>
+<div class="ab"><main><h2>How we work with your store</h2><section class="ab-cards">
+<div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>We connect to your POS</h3><p>Keep using the system you already know. Your products and prices come from it.</p></div>
+<div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><h3>Pictures and details</h3><p>We match your UPCs with our catalog and use what we already have. Anything we don&#39;t have, we find and add for you.<sup style="color:inherit;font-size:.55em;font-weight:400">*</sup></p></div>
+<div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><h3>Keep your payment provider</h3><p>Your customers pay through your existing payment provider.</p></div>
+<div class="ab-card"><div class="ab-ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Start selling quickly</h3><p>Live in about a day.</p></div>
+</section><div class="cta"><a href="#">Get started</a></div></main></div><p style="margin:8px 6px 0;font-size:11.5px;color:#7a8ca3">* A rare item we can&#39;t find: we&#39;ll ask you for a phone photo and a short description.</p>
+
+<div style="height:24px"></div></div>
+</body></html>
