@@ -1,0 +1,13 @@
+from PIL import Image
+i=Image.open('w3.webp').convert('RGB')
+i.crop((514,562,572,786)).save('b1.png'); i.crop((771,562,829,786)).save('b2.png')
+s=open('mk73.py').read(); css=s[s.index("<style>"):s.index("</style>")+8].replace('{{','{').replace('}}','}')
+R=lambda x,n:f'<i style="position:absolute;left:{x/11.61:.2f}%;top:61.4%;width:5.6%;height:25%;border:4px solid #ff7a00;border-radius:9px;box-shadow:0 0 0 1px #fff"></i><b style="position:absolute;left:{x/11.61+.9:.2f}%;top:87.2%;width:28px;height:28px;border-radius:50%;background:#ff7a00;color:#fff;text-align:center;line-height:28px;font-size:16px">{n}</b>'
+row=lambda n,img,nm,why:f'<div class=r style="padding:12px 0;border-top:1px solid #e5e7eb"><b style="width:28px;height:28px;border-radius:50%;background:#ff7a00;color:#fff;text-align:center;line-height:28px">{n}</b><img src={img} style="height:92px;border-radius:5px"><div style="line-height:1.5"><b>{nm}</b><br><span class=g>{why}</span></div></div>'
+h=f'''<!doctype html><meta charset=utf8>{css}<div style="background:#213c35;color:#fff;font-weight:700;font-size:22px;padding:15px 28px"><span style="background:#ffd45e;color:#1c1917;border-radius:8px;padding:4px 14px;margin-right:16px">Picture 76</span>Mock-up: one bay opened from PRR Management</div>
+<div style="padding:20px 28px 30px"><div class=r style="justify-content:space-between"><span class=g>Super admin: Bay Editor, Orlander's</span><span class=l style="font-size:16px">← Back to PRR Management</span></div>
+<div class=r style="margin:6px 0 16px"><span style="font-size:26px;font-weight:700">Wine, regular: Bay 3</span><span class=sw style="background:#15803d;margin-left:10px"><i style="right:3px"></i></span><b style="color:#15803d;margin-left:-6px">On the site</b></div>
+<div style="display:flex;gap:22px;align-items:flex-start"><div style="position:relative;width:716px"><img src=w3.webp style="width:100%;display:block">{R(515,1)}{R(772,2)}</div>
+<div class=v style="margin:0;width:326px;border:2px solid #f08c00"><b style="font-size:19px;color:#b45309;display:block;margin-bottom:12px">2 bottles to take off</b>{row(1,'b1.png','Jeunesse Rosé','No longer sold')}{row(2,'b2.png','Jezreel Alfa','Turned off by the store')}
+<div style="border-top:1px solid #e5e7eb;padding-top:16px"><span class=b style="display:inline-block;background:#b45309;border-color:#b45309;color:#fff;font-size:17px;padding:11px 20px">Refresh this bay</span><div class=g style="margin:10px 0 16px;line-height:1.45;font-size:15px">Takes these bottles off and makes a new picture for you to approve.</div><span class=l style="font-size:16px">Put new bottles in first →</span></div></div></div></div>'''
+open('p76.html','w').write(h)
