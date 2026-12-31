@@ -538,3 +538,16 @@ SCREENSHOT 3: Create New Version > "Pick a reference for Whiskey": "No calibrate
 - TYPED: "Reach by" unclear -> label on lead page becomes "How to contact" (small fix, no new picture). Picture 142 still waiting for OK.
 - TYPED wording: demo form question = "How do you prefer we reach out to you?" (Call, Text, WhatsApp, Email); lead page label = "How they prefer we reach out" (replaces "How to contact"). Still need his OK on 141+142 together.
 - Pictures 141+142 APPROVED ("All right, that's fine"). Sending WF-205.
+- WF-205 SENT. Next WF-206.
+- Midwood: Cheski SENT the application himself Dec 31 1:17 PM ET (address 1433 Coney Island Ave, 1 store, owner Shmuli Mayer; good to Jan 7; POS blank).
+- When Midwood submits: check sales tax is 8.875 (Brooklyn), not the prefilled state 4.
+- GPT CR-003 answer received Dec 31, all 9 checked. WF-206 SENT: F7 (worse: tab saves ALL versions), F2 (delete+add same save), F4, F3, F1 (GPT's fix would break cart saving), F9 real; F6, F8 no change; F5 known. Next WF-207. Needs from Cheski: the stale-version message picture before live.
+- ASKED: hide "Pay with card" at a store until its card processing is connected (pay at pickup stays). solomons + baums are NOT in test mode today and show the card form; new stores start in test mode.
+- He asked: several people, several categories at once. WF-207 SENT (test for that; next WF-208). Card-payment question still open.
+- RULE TYPED Dec 31: ONE PERSON PER CATEGORY at a time in the Bay editor ("Maybe we'll do that later" = two people in one category is later). People in different categories must have no effect on each other; build it. Replaces the "Load theirs / Save mine as new version" message as the normal case.
+- WF-208 SENT. Next WF-209. Next picture 143 = second person sees it.
+- Picture 143 (item 79) SENT to him, waiting OK: second person view-only + "Choose another category"; category frees when first person leaves, or after 15 min with no activity; per store. Also applies to VSS and to a second tab of the same person. On OK: WF-209 with these rules. Next picture 144. Card question still open.
+- He asked how to force Sarah out. Picture 144 (item 80): Take over button + confirm box; replaces 143 (same screen + button). Who: store owner, manager, VSS. Everyone else waits for leave / 15 min. Next picture 145.
+- OPS-186: People page built, PR 1276 draft. next since=2026-12-31T19:03:24Z. Owner question: refuse vs warn VSS on turning off only owner.
+- WF-209 SENT (last owner: warn + Turn off anyway for VSS). People page checked OK vs Pic 140; SHOW built page to him (as Picture 145) after he answers 144. Next WF-210.
+- Picture 144 APPROVED (typed). Picture 145 = built People page shown, waiting OK to go live.
