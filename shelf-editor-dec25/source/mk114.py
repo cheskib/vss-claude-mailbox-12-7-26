@@ -1,0 +1,7 @@
+def box(t,rows): return f'<div class=b><div class=t>{t} <span>Edit</span></div>'+''.join(f'<div class=r><i>{a}</i><div>{b}</div></div>' for a,b in rows)+'</div>'
+A=box('Your store',[('Store name','Harbor Wine &amp; Spirits'),('Legal name','Harbor Wine &amp; Spirits LLC'),('Address','120 Harbor Street, Portland, ME 04101'),('Phone','(207) 555-0142'),('Website','harborwine.example'),('Hours','Sunday, 12 PM to 6 PM<br>Monday to Thursday, 10 AM to 9 PM<br>Friday to Saturday, 10 AM to 10 PM'),('Offers','Pickup, delivery')])
+B=box('Owner',[('Name','Anna Rivera'),('Email','anna@harborwine.example'),('Mobile','(207) 555-0188')])+box('Main contact for VSS',[('Name','Dan Rivera'),('Email','dan@harborwine.example'),('Phone','(207) 555-0163')])
+open('p114.html','w').write(f'''<!doctype html><meta charset=utf8><style>body{{margin:0;width:1440px;background:#f7f6f2;font:16px/1.5 Geist,Inter;color:#1c1917;position:relative}}
+.top{{height:282px;background:url(h114.png) 0 0/1440px auto no-repeat}}.w{{margin:0 168px 28px;border:1px solid #dedcd2;border-top:0;border-radius:0 0 18px 18px;background:#fff;padding:7px 32px 16px;display:flex;gap:20px;align-items:flex-start}}
+.b{{border:1px solid #dedcd2;border-radius:14px;padding:18px 24px 14px;margin-bottom:18px;width:max-content}}.t{{font-weight:700;font-size:19px;margin-bottom:10px}}.t span{{font-weight:500;font-size:15px;color:#2f5d50;margin-left:8px}}
+.r{{display:flex;margin-bottom:8px}}.r i{{font-style:normal;color:#6b675f;width:92px}}</style><div class=top></div><div class=w>{A}<div>{B}</div></div>''')
