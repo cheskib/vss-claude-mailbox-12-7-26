@@ -506,3 +506,26 @@ SCREENSHOT 3: Create New Version > "Pick a reference for Whiskey": "No calibrate
 - PICTURE 139 SENT, waiting: old Orlanders whiskey bay, menu LEFT (panels open to the right of it), cart alone in a tab on the right, category name beside the menu, bay same size, phone unchanged. Made on a private copy, live site untouched. If OK -> WF-199 to Operations (all stores, tutorial pointer too).
 - PICTURE 139 APPROVED (typed) -> WF-199.
 - WF-199 SENT (menu left, own PR; show me before live). Next WF-200.
+- TYPED: "lets get it al ldone" (after "not live yet"). Wants it finished; asking one clear go-live yes. Doing self-check of 16,20,21,22,b180.
+- SELF-CHECK OK: Write to VSS (20), admin Messages (21/22), admin PRR Mgmt (16) match. Checking vacation.
+- SELF-CHECK OK: vacation/close store b180 matches Picture 99 + rules. ALL unseen screens checked, no fixes. ASKED one go-live yes for everything in 1271 + menu left (PR from WF-199), incl. Bay editor pages, bay ID numbers on existing bays, two new roles (Category manager, Orders only) added to every store; condition: CI green + my check matches his pictures. NOT included: PR 1259/new way bottles are placed, 5->3, orphan/London. Waiting.
+- OPS-180 read (next since=2026-12-31T05:36:35Z): WF-190..198 all in 1271 head 2fb47fb4, CI green (their word), go-live list given. Checking pictures in b1271/. 3 decisions: count all refreshes (yes, rule WF-192), Bay Plan link in browser (V2), phone bar covers lowest price (fix in WF-199 PR).
+- Checked OPS-180: computer screens match. WF-200 SENT (count all refreshes, blank wf194 desktop pictures, opened bottle missing on phone, phone lists cut off, phone page slides sideways). Next WF-201. STILL WAITING for his go-live yes.
+- TYPED (night Dec 31): going to bed, hopes it is done by morning. NOT a clear go-live yes (question unanswered; hold on bay page + live data). Do overnight: finish/check everything, have it ready; go live only on his typed yes.
+- OPS-181 read (next since=2026-12-31T06:48:15Z): PR 1275 menu left built, CI green (their word), pictures b1275/. NOT merged; needs his yes.
+- WF-201 SENT (phone lift only when needed, Back arrow, check 1275+1271 together). Next WF-202.
+- OPS-182 read (next since=2026-12-31T06:51:33Z): WF-200 done, 1271 head d813d532; pictures b200/.
+- 1271 (d813d532) FULLY CHECKED, all matches, CI green (verified). READY; waiting only for his typed go-live yes. 1275 waits for WF-201 fixes. When yes: send WF-202 go-live order (11 migrations incl. wf200_refresh_count, bay ID dry run then fill, merge, live checks).
+- OPS-183 read (next since=2026-12-31T07:21:28Z): WF-201 done, 1275 head 7259a525; pictures b201/.
+- 1275 (7259a525) FULLY CHECKED, matches Picture 139, CI green (verified), merges clean with 1271. BOTH READY; waiting only for his typed yes -> WF-202 go-live order.
+- TYPED: "yes, put it all live" (1271 + 1275, incl. bay page hold lifted, bay ID fill, two roles). Sending WF-202.
+- WF-202 SENT (go-live order). Next WF-203. When OPS answers: verify live, tell him.
+- OPS-184 read (next since=2026-12-31T14:30:52Z): 1271 merged 7c5cac70, 1275 merged ab062682, both live per OPS; verifying myself.
+- LIVE VERIFIED Dec 31 ~10 AM ET: 1271 + 1275 merged, CI green, menu left, bay IDs (325/325 pictures, 73/73 versions), 28 roles, Sample Store wine 12 bays/472 bottles OK. NOT seen: signed-in store dashboard/bay editor on live (no login).
+- FOUND: old Orlanders shows no prices, bottles can't be opened. Cause: Store.webSaleApprovalRequired=true + no approvals, and the new WF-113 rule (approved Dec 22) hides unapproved items even in test mode. Data intact. Fix proposed: turn webSaleApprovalRequired off for slug orlanders only. ASKED Cheski; if yes -> WF-203 to Operations.
+- Site's robot check (Vercel challenge) blocks some files for my browser when I open many pages; go slowly, never bypass.
+- He said "good idea" -> WF-203 SENT (approval off for slug orlanders only). Next WF-204. Verify via category-data curl when OPS answers.
+- OPS-185 (next since=2026-12-31T14:51:18Z): old Orlanders FIXED and verified by me (whiskey 28/28, wine 472/472, vodka 17/17 priced). Go-live complete.
+- CR-003-1 (GPT code review of 9b48703e..ab062682, live release) SENT by Cheski to GPT Dec 31. Waiting for GPT answer pasted here; verify each finding in code, bugs -> Operations (WF-204), rule changes -> ask Cheski.
+- Picture 140 (item 76) = super admin People page (all stores), drawn because he asked "yes, draw the People page". Next picture 141.
+- He asked how a new store gets access. Answer: email+password made in step 2 of application; VSS presses Approve -> store created, owner active automatically, welcome email. Orlanders opened 04:16 UTC, no password made yet. Picture 140 still waiting for OK.
