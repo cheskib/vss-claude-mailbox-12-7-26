@@ -529,3 +529,12 @@ SCREENSHOT 3: Create New Version > "Pick a reference for Whiskey": "No calibrate
 - CR-003-1 (GPT code review of 9b48703e..ab062682, live release) SENT by Cheski to GPT Dec 31. Waiting for GPT answer pasted here; verify each finding in code, bugs -> Operations (WF-204), rule changes -> ask Cheski.
 - Picture 140 (item 76) = super admin People page (all stores), drawn because he asked "yes, draw the People page". Next picture 141.
 - He asked how a new store gets access. Answer: email+password made in step 2 of application; VSS presses Approve -> store created, owner active automatically, welcome email. Orlanders opened 04:16 UTC, no password made yet. Picture 140 still waiting for OK.
+- Picture 140 APPROVED ("140 good") -> WF-204 SENT. Next WF-205. Also waiting: CR-003 answer from GPT.
+- TYPED (Dec 31): demo request must ask ADDRESS and HOW MANY STORES (definitely). How many items = later/in the application, not important. Wants to see which questions were not answered. NEW REAL LEAD Dec 31 10:16 AM ET: Midwood Wine Merchants (liquor; reach by WhatsApp). Blank: SKUs, POS, sells online, website, anything else; no follow-up pages.
+- Picture 141 (item 77) = demo request with the 2 new required questions (count + street/city/state/zip; more than 1 store = "Address of your main store", others on the call). NEXT 142 = lead page showing "Not answered" lines (today blanks are hidden there). Fills intake in-stores-count, in-address-1.
+- TYPED: intake question 1 "Day to day" is unclear -> rename to "Manager" (in-daily-name; still becomes main contact; blank = owner is the contact). Goes in the same batch as 141/142.
+- Picture 141 APPROVED (typed): count defaults to 1, main store address only, rest later.
+- Picture 142 (item 78) = lead page: Not answered box with boxes to fill, number of stores + main address, Owner and manager, addresses 2..n. Note: sells online + website have no intake box today; store as VSS answers. Next picture 143.
+- TYPED: "Reach by" unclear -> label on lead page becomes "How to contact" (small fix, no new picture). Picture 142 still waiting for OK.
+- TYPED wording: demo form question = "How do you prefer we reach out to you?" (Call, Text, WhatsApp, Email); lead page label = "How they prefer we reach out" (replaces "How to contact"). Still need his OK on 141+142 together.
+- Pictures 141+142 APPROVED ("All right, that's fine"). Sending WF-205.
