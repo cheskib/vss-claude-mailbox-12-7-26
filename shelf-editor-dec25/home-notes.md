@@ -498,3 +498,11 @@ SCREENSHOT 3: Create New Version > "Pick a reference for Whiskey": "No calibrate
 - PICTURE 137 APPROVED (typed). For WF-198. Next 138 = last: Bay refreshes a month in super admin Store settings (b178/f).
 - PICTURE 138 SENT, waiting = LAST screen for 1271. Text matches the counting rule (WF-192). Told him about 7 cents a bay. After OK: WF-198 (133,135,136,137,138 + store never sees Bay Plan + "Turned off by you" on store POS page + breadcrumb real store name), then check Ops answers, then go-live yes.
 - PICTURE 138 APPROVED (typed) + "send the fixes". WF-198 SENT. Next WF-199. ALL screens for 1271 seen. NEXT: check Ops answers WF-190..198, then go-live list and his yes (name the 2 new roles added to every store, bay numbers filled in on existing bays, bay page under his hold).
+- NEW TOPIC (typed): shopper website, move the right-hand menu bar to the LEFT? someone told him people read left to right; asks my thoughts.
+- MY ADVICE: menu to the LEFT yes (normal for menus), CART stays on the RIGHT (drag to cart lands on the right half; bottle details and cart panel open there); phone unchanged (bottom bar). ASKED: draw it?
+- Sales@ question (typed): his Gmail cheskib@vsstechnology.com looks like Google Workspace, so ADVISED: free alternate email in admin.google.com + Gmail Send mail as. No mail to sales@ ever found. STILL OPEN: menu left / cart right, draw it?
+- OPS-179 read (next since=2026-12-31T04:44:54Z): question 8 LIVE (PR 1274, 9b48703e). Pictures b196/.
+- TYPED: "move the menu on the right hand from the right hand side to the left hand side of the screen." = go. Cart stays right (my advice, he did not object). Next: Picture 139 mock-up from live page.
+- PICTURE 139 SENT, waiting: old Orlanders whiskey bay, menu LEFT (panels open to the right of it), cart alone in a tab on the right, category name beside the menu, bay same size, phone unchanged. Made on a private copy, live site untouched. If OK -> WF-199 to Operations (all stores, tutorial pointer too).
+- PICTURE 139 APPROVED (typed) -> WF-199.
+- WF-199 SENT (menu left, own PR; show me before live). Next WF-200.
