@@ -1,0 +1,97 @@
+import { useState, type ReactNode } from 'react'
+import { Help, Rows } from './storePos'
+
+type Health = 'ok' | 'warn' | 'bad'
+const STORES: { name: string; health: Health; pos: string; read: string; you: number; store: number; owner: number }[] = [
+  { name: 'Sample Market', health: 'warn', pos: 'FirstChoice', read: 'Today 12:00 PM ✓', you: 12, store: 63, owner: 1 },
+  { name: 'Corner Wine & Spirits', health: 'ok', pos: 'FirstChoice', read: 'Today 12:00 PM ✓', you: 0, store: 4, owner: 0 },
+  { name: 'Hillside Liquors', health: 'bad', pos: 'Other POS', read: 'Failed 3 times since 9:00 AM', you: 3, store: 0, owner: 0 },
+  { name: 'Main St. Spirits', health: 'warn', pos: 'FirstChoice', read: 'Updates off: waiting for you', you: 1, store: 0, owner: 0 },
+]
+const dot = { ok: 'bg-emerald-500', warn: 'bg-amber-400', bad: 'bg-rose-600' }
+
+function Card({ num, title, help, status, children }: { num: number; title: string; help: string; status: ReactNode; children?: ReactNode }) {
+  return <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 className="flex items-center text-[16px] font-bold text-slate-900"><span className="mr-2 text-slate-400">{num}.</span>{title}<Help text={help} /></h2>
+    <div className="mt-1 text-[14px] text-slate-700">{status}</div>
+    {children}
+  </section>
+}
+
+const Btn = ({ children, main }: { children: ReactNode; main?: boolean }) =>
+  <button className={`rounded px-3 py-1.5 text-[13px] font-semibold ${main ? 'bg-indigo-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`}>{children}</button>
+
+function OneStore({ name }: { name: string }) {
+  return <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <h1 className="text-[20px] font-bold text-slate-900">{name}</h1>
+      <a href="#/store" className="text-[13px] text-indigo-700 underline">See what the store sees</a>
+    </div>
+
+    <Card num={1} title="Is the POS connection working?" status={<>Last read today 12:00 PM: <b className="text-emerald-700">worked</b>. Next read 3:00 PM. Updates are <b>on</b>.</>}
+      help={'Your first check every day.\n\nExample: a read fails. We keep the last good data, change nothing on the shelf, tell you, and try again.\n\nIf reads keep failing: Start over (Workflow 77).'}>
+      <Rows rows={[
+        { n: '0', label: 'Failed reads in the last 7 days', why: 'Each failure shows the time and the reason.', tone: 'grey' },
+        { n: '✓', label: 'Required data fields all received', why: 'Item number, UPC, name, sell price.', act: '' },
+        { n: '1', label: 'Read now used by the store today', why: 'They get 3 a day. You can read any time.', tone: 'grey', act: '' }]} />
+      <div className="mt-2 flex flex-wrap gap-2"><Btn main>Read now</Btn><Btn>Turn updates off</Btn><Btn>Start over</Btn><Btn>Field setup</Btn></div>
+    </Card>
+
+    <Card num={2} title="Waiting on you" status={<><b className="text-rose-700">12 items</b> to check before the store sees them.</>}
+      help={'Things only you can move forward.\n\nExample: 12 items don\'t match our records. You let each one through, fix our record, or send it to the store side by side.'}>
+      <Rows rows={[
+        { n: '12', label: 'Don\'t match our records', why: '7 don\'t look like master, 5 don\'t look like orphan data. The store sees only the count.', tone: 'fix' },
+        { n: '378', label: 'Products being prepared for this store', why: 'Pictures 212 of 378 done. Categories 180 of 378 done.', tone: 'info' }]} />
+    </Card>
+
+    <Card num={3} title="Waiting on the store" status={<><b>63 items</b> to fix in their POS. Each item shows the date it was listed.</>}
+      help={'The same lists the store sees in its step 2. Each item shows the date it was listed.\n\nExample: item 10442, wrong length UPC, listed Dec 1.'}>
+      <Rows rows={[
+        { n: '6', label: 'Same item twice', why: 'Same item number or UPC twice.', tone: 'fix' },
+        { n: '14', label: 'Missing required data', why: 'No name, UPC or sell price.', tone: 'fix' },
+        { n: '22', label: 'Letters in the UPC', why: 'Not a real barcode.', tone: 'fix' },
+        { n: '12', label: 'UPC wrong length', why: 'Adding zeros didn\'t fix it. (19 more we fixed ourselves.)', tone: 'fix' },
+        { n: '9', label: 'UPC check digit wrong', why: 'Last digit doesn\'t match.', tone: 'fix' }]} />
+    </Card>
+
+    <Card num={4} title="Are shoppers being looked after?" status={<><b className="text-rose-700">1 back order</b> the owner hasn't answered for 2 hours.</>}
+      help={'Orders and messages that are stuck.\n\nExample: an item isn\'t in stock and the owner hasn\'t said when it will be in. After 1 hour we email and text the owner. After 1 business day we tell the shopper to call the store.'}>
+      <Rows rows={[
+        { n: '1', label: 'Back order the owner hasn\'t answered', why: 'Order 1042. Owner emailed and texted at 1 hour.', tone: 'fix' },
+        { n: '0', label: 'Shoppers who haven\'t answered', why: 'Reminder sent. The order stays open.', tone: 'grey' },
+        { n: '0', label: 'Orders packed but not charged', why: 'The card is charged after packing.', tone: 'grey' }]} />
+    </Card>
+
+    <Card num={5} title="The store's setup" status="Sells by active items. Hours and holidays set. 48 store-only items."
+      help={'Things you set up once and check now and then.\n\nExample: the store changes its closing time. Reads move with it.'}>
+      <Rows rows={[
+        { n: '✓', label: 'Selling by active items', why: 'Chosen at sign-up.', act: '' },
+        { n: '✓', label: 'Store hours and holidays', why: 'Closes 9 PM. Jewish holidays list on.', act: '' },
+        { n: '✓', label: 'Store-only codes start with 2', why: '48 items.', act: '' }]} />
+    </Card>
+  </div>
+}
+
+export default function AdminStores() {
+  const [sel, setSel] = useState(0)
+  return <div className="min-h-screen bg-slate-100">
+    <header className="border-b border-slate-200 bg-white px-6 py-3">
+      <div className="text-[12px] text-slate-500">VSS admin</div>
+      <div className="text-[20px] font-bold text-slate-900">Stores: is everything working?</div>
+    </header>
+    <main className="mx-auto max-w-6xl p-6">
+      <div className="mb-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-2 text-[13px] text-slate-600">All stores. Red first. Click a store to open it.</div>
+        <table className="w-full text-[13px]">
+          <thead><tr className="text-left text-slate-500"><th className="py-1 font-medium">Store</th><th className="font-medium">POS</th><th className="font-medium">Last read</th><th className="font-medium">Waiting on you</th><th className="font-medium">Waiting on store</th><th className="font-medium">Owner not answering</th></tr></thead>
+          <tbody>{[...STORES].map((s, i) => [s, i] as const).sort((a, b) => ['bad', 'warn', 'ok'].indexOf(a[0].health) - ['bad', 'warn', 'ok'].indexOf(b[0].health)).map(([s, i]) =>
+            <tr key={s.name} onClick={() => setSel(i)} className={`cursor-pointer border-t border-slate-100 ${i === sel ? 'bg-indigo-50' : ''}`}>
+              <td className="py-2"><span className={`mr-2 inline-block h-2.5 w-2.5 rounded-full ${dot[s.health]}`} />{s.name}</td>
+              <td>{s.pos}</td><td className={s.health === 'bad' ? 'text-rose-700' : ''}>{s.read}</td>
+              <td>{s.you || '—'}</td><td>{s.store || '—'}</td><td className={s.owner ? 'text-rose-700' : ''}>{s.owner || '—'}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <OneStore name={STORES[sel].name} />
+    </main>
+  </div>
+}

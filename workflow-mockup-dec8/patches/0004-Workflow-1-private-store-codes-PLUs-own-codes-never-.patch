@@ -1,0 +1,46 @@
+From 6e2ed2472ecf9983ff84d52204c48aa5dd0a2688 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 03:12:32 +0000
+Subject: [PATCH 4/9] Workflow 1: private store codes (PLUs, own codes) never
+ go into orphan data (Cheski, Dec 9)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ lib/workflows/posAnalysis.ts | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index dabe9ca..e8d9ebd 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -164,7 +164,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+      "Next: Workflow ID 7"
+     ],
+     "pending": false,
+-    "help": "PLUs get their own check in Workflow ID 7. Example: the store's bananas, code 4011, go there."
++    "help": "PLUs get their own check in Workflow ID 7.\n\nA PLU is private to this store: the same number can mean something else in another store. It stays with this store and never goes into orphan data.\n\nExample: the store's bananas, code 4011, go to Workflow ID 7."
+    },
+    {
+     "id": "1.7",
+@@ -248,7 +248,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+      "Next: Workflow ID 3"
+     ],
+     "pending": false,
+-    "help": "The store made this code itself, so it only means something in this store. Each pack of meat can get its own code, and that code is gone once the pack is sold, so we don't keep track of every code. Workflow ID 3 works out how to sell these, like steak sold by the pound. Example: the ribeye packs in the meat case."
++    "help": "The store made this code itself, so it only means something in this store.\n\nIt is private: it stays with this store and never goes into orphan data.\n\nEach pack of meat can get its own code, and that code is gone once the pack is sold, so we don't keep track of every code. Workflow ID 3 works out how to sell these, like steak sold by the pound.\n\nExample: the ribeye packs in the meat case."
+    },
+    {
+     "id": "1.10",
+@@ -262,7 +262,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+      "Moved out of the holding area"
+     ],
+     "pending": false,
+-    "help": "Every item that got here passed all our checks:\n1. Not a duplicate\n2. All 7 must-haves\n3. Active\n4. A real, checked barcode that is not the store's own code\n\nNow it moves from the store's holding area into orphan data. Set-aside items stay in the holding area until they are fixed.\n\nNext we look for each one: first in master, then in orphan data.\n\nExample: 3,800 of 4,200 items made it here and move into orphan data. The other 400 wait in the holding area."
++    "help": "Every item that got here passed all our checks:\n1. Not a duplicate\n2. All 7 must-haves\n3. Active\n4. A real, checked barcode that is not the store's own code\n\nNow it moves from the store's holding area into orphan data.\n\nNever moved into orphan data:\n1. The store's private codes: PLUs (1.6A) and its own codes (1.9A). They stay with this store.\n2. Set-aside items. They wait in the holding area until fixed.\n\nNext we look for each one: first in master, then in orphan data.\n\nExample: 3,800 of 4,200 items made it here and move into orphan data. The other 400 stay with the store."
+    },
+    {
+     "id": "1.11",
+-- 
+2.43.0
+

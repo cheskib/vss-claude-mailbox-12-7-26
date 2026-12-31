@@ -1,0 +1,38 @@
+From fcdf3e9f575791218f7851531ca3af50afed399f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 03:40:47 +0000
+Subject: [PATCH 6/9] Workflow 1: POS values change only in the store's POS;
+ locked on our site; our work never overwritten (Cheski, Dec 9)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ lib/workflows/posAnalysis.ts | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index d707821..19a7c6f 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -23,7 +23,8 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+    "No UPC items: a way to use them",
+    "Sold by weight: shopper orders about how much, final price when the order is packed",
+    "Not decided yet: a store whose POS gives less may pay more for setup.",
+-   "Code change for Operations: today a POS read goes straight into orphan data (Nov 13 rule). New rule (Cheski, Dec 9): a store's holding area first, orphan data only at 1.10."
++   "Code change for Operations: today a POS read goes straight into orphan data (Nov 13 rule). New rule (Cheski, Dec 9): a store's holding area first, orphan data only at 1.10.",
++   "Check Workflow ID 71 (store values vs master): the store must not be able to change any POS value on our site, only values the POS does not have."
+   ],
+   "boxes": [
+    {
+@@ -387,7 +388,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+      "Same item number, nothing changed"
+     ],
+     "pending": false,
+-    "help": "We read the store's POS again and again. Each item is matched to what we already have by its item number.\n\n1. Nothing changed: we skip it.\n2. Changed: the new one overwrites the old one, and it is checked again.\n3. New item: it comes in and is checked.\n\nWe don't ask the store. The POS is the store's word: if something in it is wrong, fixing it there is the store's job, not ours.\n\nAfter each read the store sees a summary, for its information only.\n\nExample: \"Last read: 12 new items, 30 price changes, 5 turned inactive.\""
++    "help": "We read the store's POS again and again. Each item is matched to what we already have by its item number.\n\n1. Nothing changed: we skip it.\n2. Changed: the new value overwrites the old one, and the item is checked again.\n3. New item: it comes in and is checked.\n\nOne place to change POS values: the store's own POS.\n\nLocked on our site (the store changes them only in its POS):\n1. Item number\n2. UPC\n3. Name and description\n4. Size\n5. Sell price\n6. Taxable\n7. Active\n8. Quantity on hand, cost, department, brand, case pack\n\nOn the store's dashboard these show \"Change this in your POS\". So there are never two different values.\n\nOur own work is never overwritten by a read: the master match, the pictures, a UPC we fixed. We compare each read to the last read, not to our work.\n\nWe don't ask the store. If something in its POS is wrong, fixing it there is the store's job.\n\nAfter each read the store sees a summary, for its information only.\n\nExample: \"Last read: 12 new items, 30 price changes, 5 turned inactive.\""
+    },
+    {
+     "id": "1.2.1A",
+-- 
+2.43.0
+

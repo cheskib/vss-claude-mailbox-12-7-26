@@ -1,0 +1,45 @@
+From 3dc465e9dd85ff7d82bcfd482b3b37f886a4841d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 03:40:59 +0000
+Subject: [PATCH 7/9] Workflow 8: the store fixes missing must-haves in its POS
+ (Cheski, Dec 9)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011aWqNkYtMwDFwsx4hQo5ow
+---
+ lib/workflows/posAnalysis.ts | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/lib/workflows/posAnalysis.ts b/lib/workflows/posAnalysis.ts
+index 19a7c6f..fecf20d 100644
+--- a/lib/workflows/posAnalysis.ts
++++ b/lib/workflows/posAnalysis.ts
+@@ -2163,12 +2163,12 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "w": 240,
+     "h": 56,
+     "kind": "act",
+-    "title": "The store fills in what is missing",
++    "title": "The store fixes it in its POS",
+     "lines": [
+-     "Their job, not ours"
++     "Not on our site"
+     ],
+-    "pending": true,
+-    "help": "Giving us the must-haves is the store's job.\n\nNot decided yet: does the store fix it in its own POS (we pull again), or type it in here?\n\nExample: the store adds 750ml to each wine."
++    "pending": false,
++    "help": "Giving us the must-haves is the store's job.\n\nThe store fixes the item in its own POS, never on our site. We pick it up on the next read.\n\nThat way there is only one value, the one in the POS.\n\nExample: the store adds 750ml to each wine in its POS. Tomorrow's read brings them in."
+    },
+    {
+     "id": "8.5",
+@@ -2179,7 +2179,7 @@ export const POS_ANALYSIS_WORKFLOWS: Workflow[] = [
+     "kind": "question",
+     "title": "Has all 7 now?",
+     "lines": [
+-     "Back to 1.3, checked again"
++     "Next read: back to 1.3"
+     ],
+     "pending": false,
+     "help": "A fixed item goes back to Workflow ID 1, box 1.3, and is checked like any other item.\n\nIt then goes on down Workflow ID 1, and can land in another list, like wrong length.\n\nAn item still missing something stays in its box.\n\nExample: an item gets its size but its UPC is 11 digits: it goes on, then lands in wrong length (Workflow ID 2)."
+-- 
+2.43.0
+
