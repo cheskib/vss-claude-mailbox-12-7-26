@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mock-up: checkout age and delivery settings</title>
+<style>
+body{margin:0;background:#eef2f7;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:#0f172a;padding:22px}
+.row{display:flex;gap:18px;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#334155;margin:0 0 8px}
+.c{background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.08);padding:16px}
+h3{margin:0 0 10px;font-size:17px;font-weight:900}
+label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+.in{margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400}
+.why{font-weight:400;font-size:12px;color:#64748b;margin-top:4px}
+.t{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-top:10px}
+.box{width:15px;height:15px;border:2px solid #047857;border-radius:3px;background:#047857;color:#fff;font-size:11px;line-height:14px;text-align:center;flex:none;margin-top:1px}
+.e{background:#fff;color:transparent}
+.rad{width:15px;height:15px;border:2px solid #047857;border-radius:50%;flex:none;margin-top:1px;box-sizing:border-box}
+.on{background:radial-gradient(#047857 45%,#fff 50%)}
+.b{display:block;text-align:center;font-weight:800;font-size:14px;border-radius:9px;padding:11px;margin-top:14px;background:#047857;color:#fff}
+.note{font-size:12px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-top:10px}
+.chip{display:inline-block;background:#e2e8f0;border-radius:6px;padding:3px 8px;font-size:13px;margin:5px 4px 0 0}
+.sec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#64748b;margin-top:14px}
+</style></head><body><div class="row">
+
+<div><p class="cap">5. Checkout (order has alcohol)</p><div class="c" style="width:320px">
+<h3>Age</h3>
+<label>Date of birth<div class="in">04 / 12 / 1991</div><div class="why">Why: alcohol is sold only to people 21 or older. Asked once for an account; every time for a guest.</div></label>
+<div class="t"><span class="box">✓</span><span><b>I'm 21 or older</b></span></div>
+<div class="note">Someone 21 or older with a valid ID must be there to receive this order.</div>
+<span class="b">Place order</span>
+<div class="why" style="margin-top:8px">Under 21: "Sorry, you must be 21 or older to buy alcohol." The order can't be placed.</div>
+</div></div>
+
+<div><p class="cap">6. Store settings: Delivery (off until all three are done)</p><div class="c" style="width:470px">
+<h3>Delivery</h3>
+<div class="sec">1. How you deliver</div>
+<div class="t"><span class="rad on"></span><span>We deliver only in a vehicle owned or leased and run by our licensed business, with a copy of our license in it.</span></div>
+<div class="t"><span class="rad"></span><span>We use a delivery company with an SLA trucking permit. Company name: ________</span></div>
+<div class="why">Why: New York allows alcohol delivery only these two ways.</div>
+<div class="sec">2. Responsibility</div>
+<div class="t"><span class="box">✓</span><span>We alone are responsible for following alcohol laws and checking ID. VSS provides the tools only.</span></div>
+<div class="why">Why: the store hands over the alcohol, so the law holds the store responsible. (Lawyer wording to come.)</div>
+<div class="sec">3. Where and what it costs</div>
+<label>Zip codes you deliver to<div><span class="chip">11230 ✕</span><span class="chip">11210 ✕</span><span class="chip">11229 ✕</span><span class="chip" style="background:#fff;border:1px dashed #94a3b8">+ add</span></div><div class="why">Why: shoppers outside these zip codes don't see delivery.</div></label>
+<label>Delivery fee (one per order)<div class="in" style="width:120px">$5.00</div><div class="why">Why: shoppers see it before they check out.</div></label>
+<span class="b">Turn on delivery</span>
+<div class="why" style="margin-top:8px">Delivery times never fall in the no-sale hours (midnight to 8 AM; Sunday 10 PM to 10 AM).</div>
+</div></div>
+
+</div></body></html>

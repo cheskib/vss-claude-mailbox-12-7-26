@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mock-up: alcohol handoff age check</title>
+<style>
+body{margin:0;background:#eef2f7;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:#0f172a;padding:22px}
+.row{display:flex;gap:18px;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#334155;margin:0 0 8px}
+.ph{width:300px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.08);padding:16px}
+h3{margin:0;font-size:17px;font-weight:900}
+.sub{font-size:12px;color:#64748b;margin:3px 0 12px}
+.lab{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+.va{background:#fef3c7;color:#92400e;border:2px solid #f59e0b}
+.kc{background:#dcfce7;color:#166534;border:2px solid #22c55e}
+.items{font-size:13px;margin:12px 0;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:8px 0}
+.items div{display:flex;justify-content:space-between;padding:2px 0}
+.b{display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:800;font-size:14px;border-radius:9px;padding:11px;margin-top:8px}
+.p{background:#047857;color:#fff}.s{background:#fff;color:#0f172a;border:1px solid #cbd5e1}.off{background:#047857;color:#fff;opacity:.45}.r{background:#b91c1c;color:#fff}
+.res{border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7}.no{background:#fef2f2;border:1px solid #fca5a5}
+.res b{font-size:15px}
+.kv{display:flex;justify-content:space-between;padding:2px 0}
+.tick{display:flex;gap:9px;align-items:flex-start;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font-size:13px;font-weight:700;margin-top:10px}
+.box{width:16px;height:16px;border:2px solid #047857;border-radius:3px;background:#047857;color:#fff;font-size:12px;line-height:14px;text-align:center;flex:none}
+.note{font-size:12px;color:#64748b;margin-top:8px}
+.lock{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:7px 9px;margin-top:10px}
+</style></head><body>
+<div class="row">
+
+<div><p class="cap">1. Order is ready (alcohol in it)</p><div class="ph">
+<h3>Order A-1042</h3><div class="sub">Pickup · Mary Cohen</div>
+<span class="lab va">Verify age</span>
+<div class="items"><div><span>Tito's Vodka 750ml</span><span>$30.00</span></div><div><span>Chips</span><span>$3.50</span></div><div><span>Soda 2L</span><span>$2.99</span></div></div>
+<span class="b p">Scan ID</span><span class="b s">Type birth date</span>
+<div class="note">Scan reads the barcode on the back of the license.</div>
+</div></div>
+
+<div><p class="cap">2. ID passed</p><div class="ph">
+<h3>Order A-1042</h3><div class="sub">Pickup · Mary Cohen</div>
+<div class="res ok"><b>✓ 21 or older</b>
+<div class="kv"><span>Age</span><span>34</span></div>
+<div class="kv"><span>ID expires</span><span>03/14/2029</span></div>
+<div class="kv"><span>Name on ID</span><span>MARY COHEN</span></div>
+<div class="kv"><span>Name on order</span><span>Mary Cohen</span></div></div>
+<div class="tick"><span class="box">✓</span>Person receiving is 21+ with a valid ID</div>
+<span class="b p">Mark picked up</span>
+<span class="b s">Mark as Known customer</span>
+<div class="note">Saved: who checked, when, scanned or typed. Never the license number, address or a picture.</div>
+</div></div>
+
+<div><p class="cap">3. ID failed</p><div class="ph">
+<h3>Order A-1042</h3><div class="sub">Pickup · Mary Cohen</div>
+<div class="res no"><b>✗ Under 21</b>
+<div class="kv"><span>Age</span><span>19</span></div>
+<div class="kv"><span>ID expires</span><span>08/02/2028</span></div></div>
+<div style="font-size:13px;font-weight:700">Do not hand over the alcohol.</div>
+<div class="items"><div><span>Tito's Vodka 750ml</span><span>refunded $30.00</span></div><div><span>Chips</span><span>hand over</span></div><div><span>Soda 2L</span><span>hand over</span></div></div>
+<span class="b p">Hand over the rest</span>
+<div class="note">The shopper gets a text and email. If only alcohol was in the order, it is canceled with a full refund.</div>
+</div></div>
+
+<div><p class="cap">4. Known customer</p><div class="ph">
+<h3>Order A-1058</h3><div class="sub">Pickup · Mary Cohen</div>
+<span class="lab kc">Known customer (21+ verified)</span>
+<div class="items"><div><span>Malbec 750ml</span><span>$18.00</span></div></div>
+<span class="b p">Handed to known customer</span>
+<span class="b s">Someone else came: check ID</span>
+<div class="lock">🔒 In the no-sale hours (midnight to 8 AM; Sunday 10 PM to 10 AM) these buttons lock.</div>
+</div></div>
+
+</div></body></html>
